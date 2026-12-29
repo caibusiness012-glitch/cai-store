@@ -24,7 +24,8 @@ const euro = n => new Intl.NumberFormat('it-IT', {style:'currency', currency:'EU
 
 let prodotti = [], categoria = 'Home', foto = [], idModifica = null, aperto = null, db = null;
 let colori = [], coloreScelto = null, tagliaScelta = null, caricamenti = 0;
-let categorieEspanse = false;
+let categorieEspanse = false, sottocategorieAbbigliamentoEspanse = false;
+let sottocategorieAbbigliamentoAttive = new Set();
 
 const categorieDi = p => Array.isArray(p?.categoria)
   ? p.categoria
@@ -87,6 +88,8 @@ function disegnaCategorie() {
     const b = elemento('button', c, selezionata ? 'attiva' : '');
     b.onclick = () => {
       categoria = c;
+      if (c === 'Abbigliamento') sottocategorieAbbigliamentoAttive.clear();
+      else if (!c.startsWith('Abbigliamento -')) sottocategorieAbbigliamentoAttive.clear();
       disegnaCategorie();
       disegnaProdotti();
     };
@@ -112,15 +115,40 @@ function disegnaCategorie() {
         'Abbigliamento - ' + nome
       ])
     ];
-    sottoNav.replaceChildren(...opzioni.map(([etichetta, valore]) => {
-      const b = elemento('button', etichetta, categoria === valore ? 'attiva' : '');
+    const opzioniVisibili = sottocategorieAbbigliamentoEspanse
+      ? opzioni
+      : opzioni.slice(0, 4);
+    const elementiSotto = opzioniVisibili.map(([etichetta, valore]) => {
+      const attiva = valore === 'Abbigliamento'
+        ? sottocategorieAbbigliamentoAttive.size === 0
+        : sottocategorieAbbigliamentoAttive.has(valore);
+      const b = elemento('button', etichetta, attiva ? 'attiva' : '');
       b.onclick = () => {
-        categoria = valore;
+        if (valore === 'Abbigliamento') {
+          sottocategorieAbbigliamentoAttive.clear();
+          categoria = 'Abbigliamento';
+        } else {
+          if (sottocategorieAbbigliamentoAttive.has(valore)) sottocategorieAbbigliamentoAttive.delete(valore);
+          else sottocategorieAbbigliamentoAttive.add(valore);
+          categoria = sottocategorieAbbigliamentoAttive.size ? 'Abbigliamento - multiplo' : 'Abbigliamento';
+        }
         disegnaCategorie();
         disegnaProdotti();
       };
       return b;
-    }));
+    });
+    const espandiSotto = elemento(
+      'button',
+      sottocategorieAbbigliamentoEspanse ? '▲ Meno' : '▼ Più',
+      ''
+    );
+    espandiSotto.setAttribute('aria-expanded', String(sottocategorieAbbigliamentoEspanse));
+    espandiSotto.onclick = () => {
+      sottocategorieAbbigliamentoEspanse = !sottocategorieAbbigliamentoEspanse;
+      disegnaCategorie();
+    };
+    elementiSotto.push(espandiSotto);
+    sottoNav.replaceChildren(...elementiSotto);
   }
 }
 
@@ -132,9 +160,12 @@ function disegnaProdotti() {
   }
   const lista = prodotti.filter(p => {
     const categorie = categorieDi(p);
-    const categoriaCorretta = categoria === 'Home'
-      || categorie.includes(categoria)
-      || (categoria === 'Abbigliamento' && categorie.some(c => c.startsWith('Abbigliamento')));
+    let categoriaCorretta = categoria === 'Home' || categorie.includes(categoria);
+    if (categoria === 'Abbigliamento') {
+      categoriaCorretta = categorie.some(c => c === 'Abbigliamento' || c.startsWith('Abbigliamento -'));
+    } else if (categoria === 'Abbigliamento - multiplo') {
+      categoriaCorretta = [...sottocategorieAbbigliamentoAttive].some(valore => categorie.includes(valore));
+    }
     return categoriaCorretta
       && (p.titolo + ' ' + p.descrizione).toLowerCase().includes(testo);
   });
@@ -369,9 +400,14 @@ function aggiornaCampoTaglie() {
 
 function aggiornaLimiteCategorie() {
   const caselle = [...$('listaCategorie').querySelectorAll('input')];
-  const selezionate = caselle.filter(casella => casella.checked).length;
+  const selezionatePrincipali = caselle.filter(casella =>
+    casella.checked && !casella.value.startsWith('Abbigliamento -')
+  ).length;
   caselle.forEach(casella => {
-    casella.disabled = selezionate >= 3 && !casella.checked;
+    const sottocategoria = casella.value.startsWith('Abbigliamento -');
+    casella.disabled = !sottocategoria
+      && selezionatePrincipali >= 3
+      && !casella.checked;
   });
   $('errore').textContent = '';
   aggiornaCampoTaglie();
@@ -382,7 +418,8 @@ $('form').onsubmit = async e => {
   if (caricamenti) { $('errore').textContent = 'Attendi il caricamento delle immagini e riprova.'; return; }
   const categorie = [...$('listaCategorie').querySelectorAll('input:checked')].map(casella => casella.value);
   if (!categorie.length) { $('errore').textContent = 'Seleziona almeno una categoria.'; return; }
-  if (categorie.length > 3) { $('errore').textContent = 'Puoi selezionare al massimo 3 categorie.'; return; }
+  const categoriePrincipali = categorie.filter(c => !c.startsWith('Abbigliamento -'));
+  if (categoriePrincipali.length > 3) { $('errore').textContent = 'Puoi selezionare al massimo 3 categorie principali.'; return; }
   const nomi = colori.map(c => c.nome.trim().toLowerCase());
   if (nomi.some(n => !n)) { $('errore').textContent = 'Scrivi il nome di ogni colore.'; return; }
   if (new Set(nomi).size !== nomi.length) { $('errore').textContent = 'Due colori hanno lo stesso nome.'; return; }

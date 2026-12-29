@@ -1,5 +1,5 @@
 {
-  "aggiornato": 1798579178128,
+  "aggiornato": 1798579352642,
   "prodotti": [
     {
       "id": 1798574926619,
@@ -9,7 +9,10 @@
       "categoria": [
         "Abbigliamento",
         "Sport",
-        "Best Finds"
+        "Best Finds",
+        "Abbigliamento - Uomo",
+        "Abbigliamento - Donna",
+        "Abbigliamento - Bambino"
       ],
       "foto": [],
       "linkOrigine": "https://it.aliexpress.com/item/1005003154596887.html?spm=a2g0o.productlist.main.11.58c47ab5v2p7Ji&algo_pvid=2489b617-7b4f-4366-ab7e-c00d6de6798f&algo_exp_id=2489b617-7b4f-4366-ab7e-c00d6de6798f-10&pdp_ext_f=%7B%22order%22%3A%22161%22%2C%22spu_best_type%22%3A%22price%22%2C%22eval%22%3A%221%22%2C%22fromPage%22%3A%22search%22%7D&pdp_npi=6%40z%21R%2131.60%2119.59%21%21%2132.96%2120.43%21%400b15834017985742377431373e0e93%2112000024396675604%21sea%21IT%218751025724%21ABX%211%210%21n_tag%3A-29910%3Bd%3Ade9224b%3Bm03_new_user%3A-29895&curPageLogUid=ZY9OyQ1uHO0p&utparam-url=scene%3Asearch%7Cquery_from%3A%7Cx_object_id%3A1005003154596887%7C_p_origin_prod%3A",
