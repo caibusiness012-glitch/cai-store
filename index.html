@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Cai Corporation">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/app-icon-180.png">
-<link rel="stylesheet" href="style.css?v=20261229">
+<link rel="stylesheet" href="style.css?v=20261230">
 </head>
 <body>
 
@@ -28,6 +28,16 @@
 
 <main>
   <section id="homeNegozio" hidden>
+    <div class="vetrina">
+      <div class="vetrina-testo">
+        <span class="etichetta">Cai Corporation</span>
+        <h1>Trova qualcosa che ti piace</h1>
+        <p>Moda, elettronica, casa e sport in un unico negozio.</p>
+        <button type="button" id="scopri">Scopri i Best Finds →</button>
+      </div>
+      <div class="vetrina-foto" id="vetrinaFoto" aria-hidden="true"></div>
+    </div>
+    <div class="cerchi" id="cerchiCategorie"></div>
     <div class="riquadro-home">
       <h2>Continua ad acquistare</h2>
       <div class="prodotti-home" id="prodottiRecenti"></div>
@@ -36,10 +46,17 @@
       <h2>Per te</h2>
       <div class="prodotti-home" id="prodottiConsigliati"></div>
     </div>
+    <h2 class="titolo-sezione">Tutti i prodotti</h2>
+    <div class="griglia" id="tuttiProdotti"></div>
   </section>
   <div class="griglia" id="griglia"></div>
   <p id="vuoto">Nessun prodotto qui per ora.</p>
 </main>
+
+<footer>
+  <b>Cai Corporation</b>
+  <p>Pagamenti tramite Stripe · Sito in fase di prova: gli ordini non vengono spediti.</p>
+</footer>
 
 <!-- Modulo aggiungi / modifica -->
 <dialog id="modulo">
@@ -178,6 +195,6 @@
 
 <div id="avviso" role="status" hidden></div>
 
-<script src="app.js?v=20261229"></script>
+<script src="app.js?v=20261230"></script>
 </body>
 </html>

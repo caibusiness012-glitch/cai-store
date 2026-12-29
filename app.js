@@ -128,6 +128,7 @@ function disegnaProdotti() {
   const testo = $('cerca').value.trim().toLowerCase();
   if (categoria === 'Home' && !testo) {
     disegnaHome();
+    decoraHome();
     return;
   }
   const lista = prodotti.filter(p => {
@@ -145,8 +146,34 @@ function disegnaProdotti() {
   $('vuoto').hidden = lista.length > 0;
 }
 
+// Banner, categorie con foto e catalogo completo nella Home
+function decoraHome() {
+  const vai = c => { categoria = c; disegnaCategorie(); disegnaProdotti(); scrollTo({top: 0}); };
+  const immagine = p => { const img = elemento('img'); img.src = fotoDi(p)[0] || 'logo.png'; img.alt = ''; return img; };
+
+  $('vetrinaFoto').replaceChildren(...prodotti.filter(p => fotoDi(p).length).slice(0, 3).map(immagine));
+  $('scopri').onclick = () => vai('Best Finds');
+
+  const conProdotti = CATEGORIE.map(c => [c, prodotti.find(p => categorieDi(p).includes(c) && fotoDi(p).length)])
+    .filter(([c, p]) => p && !c.startsWith('Abbigliamento -'));
+  $('cerchiCategorie').replaceChildren(...conProdotti.map(([c, p]) => {
+    const b = elemento('button');
+    b.type = 'button';
+    b.append(immagine(p), elemento('span', c));
+    b.onclick = () => vai(c);
+    return b;
+  }));
+
+  // I riquadri senza prodotti restano nascosti
+  for (const id of ['prodottiRecenti', 'prodottiConsigliati']) {
+    $(id).parentElement.hidden = !$(id).querySelector('.scheda');
+  }
+  $('tuttiProdotti').replaceChildren(...prodotti.map(creaSchedaProdotto));
+  $('vuoto').hidden = prodotti.length > 0;
+}
+
 function creaSchedaProdotto(p) {
-  const scheda = elemento('button', '', 'scheda');
+  const scheda = elemento('button', '', categorieDi(p).includes('Best Finds') ? 'scheda best' : 'scheda');
   const img = elemento('img'); img.src = fotoDi(p)[0]; img.alt = p.titolo;
   const info = elemento('div');
   info.append(elemento('h3', p.titolo), elemento('p', p.descrizione), elemento('strong', euro(p.prezzo)));
@@ -731,14 +758,14 @@ $('esci').onclick = () => {
 
 // Nel carrello ogni voce contiene id, colore e, per l'abbigliamento, taglia.
 const chiaveDi = (p, c, t = null) => {
-  if (t && eAbbigliamento(p)) return p.id + '|' + (c?.nome || '') + '|' + t;
+  if (t) return p.id + '|' + (c?.nome || '') + '|' + t;
   return c ? p.id + '|' + c.nome : String(p.id);
 };
 const nelCarrello = () => Object.entries(carrello).map(([chiave, quantita]) => {
   const p = prodotti.find(x => chiave.split('|')[0] === String(x.id));
   if (!p) return null;
-  if (eAbbigliamento(p)) {
-    const colori = [null, ...(p.colori || [])];
+  if (taglieDi(p).length) {
+    const colori = p.colori?.length ? p.colori : [null];
     for (const colore of colori) {
       for (const taglia of taglieDi(p)) {
         if (chiaveDi(p, colore, taglia) === chiave) return {chiave, p, colore, taglia, quantita};

@@ -38,18 +38,28 @@ export default {
       });
       if (typeof email === 'string' && /^\S+@\S+\.\S+$/.test(email)) dati.set('customer_email', email);
 
-      articoli.forEach(({id, colore, quantita}, i) => {
+      const riepilogo = [];
+      articoli.forEach(({id, colore, taglia, quantita}, i) => {
         const p = prodotti.find(x => x.id === id);
         const scelto = p?.colori?.find(c => c.nome === colore);
         if (!p || (p.colori?.length && !scelto) || !Number.isInteger(quantita) || quantita < 1 || quantita > 99) {
           throw new Error('Un prodotto del carrello non è più disponibile');
         }
+        const taglie = p.taglie || [];
+        if (taglie.length && !taglie.includes(taglia)) throw new Error('Scegli di nuovo la taglia di: ' + p.titolo);
+
+        // Colore e taglia compaiono nel nome dell'articolo e nella descrizione del pagamento
+        const variante = [scelto && 'Colore: ' + scelto.nome, taglie.length && 'Taglia: ' + taglia].filter(Boolean).join(', ');
+        const fine = variante ? ` (${variante})` : '';
+        const nome = p.titolo.slice(0, 250 - fine.length) + fine;
+        riepilogo.push(`${quantita}x ${nome}`);
         const voce = `line_items[${i}]`;
         dati.set(`${voce}[quantity]`, quantita);
         dati.set(`${voce}[price_data][currency]`, 'eur');
         dati.set(`${voce}[price_data][unit_amount]`, Math.round(p.prezzo * 100));
-        dati.set(`${voce}[price_data][product_data][name]`, scelto ? `${p.titolo} - ${scelto.nome}` : p.titolo);
+        dati.set(`${voce}[price_data][product_data][name]`, nome);
       });
+      dati.set('payment_intent_data[description]', riepilogo.join('; ').slice(0, 1000));
 
       const stripe = await fetch('https://api.stripe.com/v1/checkout/sessions', {
         method: 'POST',

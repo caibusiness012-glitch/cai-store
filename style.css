@@ -161,3 +161,57 @@ body:not(.owner) .owner-only{display:none}
   #galleria{display:none}
   #alCarrello{order:-1;flex:1 0 100%;border-radius:30px;padding:14px}
 }
+
+/* ========== Aspetto colorato ========== */
+:root{--sfondo:#f5f4fb;--carta:#fff;--testo:#17152b;--grigio:#67647a;--bordo:#e6e3f1;--accento:#e8364f;--suaccento:#fff;--prezzo:#d62c45}
+@media (prefers-color-scheme:dark){
+  :root{--sfondo:#100f1a;--carta:#1a1928;--testo:#f0eefb;--grigio:#a7a3bd;--bordo:#302e45;--accento:#ff5c72;--suaccento:#17070b;--prezzo:#ff7688}
+}
+header{background:linear-gradient(100deg,#1c1650,#3b2a8c);border:0}
+header .logo{background:#fff}
+header #cerca{background:#fff;color:#17152b;border-color:#fff}
+header .icona{background:rgba(255,255,255,.14);border-color:transparent;color:#fff}
+header #visualizzaInfoProdotti{background:transparent;border-color:rgba(255,255,255,.45);color:#fff}
+#categorie,#sottocategorie{background:var(--carta);border-bottom:1px solid var(--bordo)}
+nav button.attiva{background:var(--accento);border-color:var(--accento);color:var(--suaccento)}
+
+.vetrina{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:20px 0;padding:36px 40px;border-radius:22px;color:#fff;overflow:hidden;
+  background:linear-gradient(120deg,#3b2a8c 0%,#a4308a 55%,#e8364f 100%)}
+.vetrina h1{font-size:clamp(1.6rem,4vw,2.8rem);line-height:1.1;margin:10px 0}
+.vetrina p{opacity:.92}
+.etichetta{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:#ffd166;color:#2b1d00;padding:4px 10px;border-radius:20px}
+#scopri{margin-top:18px;background:#fff;color:#2a1d6b;border:0;border-radius:30px;font-weight:700;padding:12px 22px}
+.vetrina-foto{display:flex;flex-shrink:0;padding-right:10px}
+.vetrina-foto img{width:150px;height:190px;object-fit:contain;background:#fff;border-radius:16px;padding:6px;margin-left:-24px;transform:rotate(-6deg);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.vetrina-foto img:nth-child(2){transform:rotate(3deg) translateY(-10px)}
+.vetrina-foto img:nth-child(3){transform:rotate(9deg)}
+
+.cerchi{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 10px;justify-content:safe center}
+.cerchi button{flex:0 0 auto;width:92px;border:0;background:none;padding:0;display:grid;justify-items:center;gap:6px;font-size:.82rem;font-weight:600}
+.cerchi img{width:80px;height:80px;border-radius:50%;object-fit:contain;background:#fff;padding:8px;border:3px solid transparent;
+  background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#ffd166,#e8364f,#6c4ce0) border-box}
+.titolo-sezione{margin:24px 0 14px;font-size:1.4rem}
+.titolo-sezione::after,.riquadro-home h2::after{content:"";display:block;width:44px;height:4px;border-radius:4px;margin-top:6px;background:var(--accento)}
+
+.scheda{position:relative;transition:transform .15s,box-shadow .15s}
+.scheda:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(40,25,100,.16)}
+.scheda strong{color:var(--prezzo);font-weight:800}
+.scheda.best::after{content:"★ Best Find";position:absolute;top:8px;left:8px;background:#ffd166;color:#2b1d00;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:20px}
+
+footer{background:#1c1650;color:#d9d6f5;text-align:center;padding:28px 20px;font-size:.85rem}
+footer b{display:block;color:#fff;font-size:1rem;margin-bottom:6px}
+
+@media (max-width:640px){
+  .vetrina{margin:12px;padding:24px 20px;border-radius:18px}
+  .vetrina-foto{display:none}
+  .cerchi{padding:4px 12px 10px;gap:8px}
+  .titolo-sezione{margin:18px 12px 10px}
+  header #visualizzaInfoProdotti{order:6;flex:1 0 100%;padding:6px}
+  .scheda:hover{transform:none;box-shadow:none}
+  footer{padding-bottom:96px}
+}
+@media (prefers-reduced-motion:reduce){.scheda{transition:none}}
+@media (max-width:640px){
+  #categorie,#sottocategorie{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto}
+  #categorie button,#sottocategorie button{flex:0 0 auto}
+}
