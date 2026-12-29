@@ -1,6 +1,21 @@
 {
-  "aggiornato": 1798564531739,
+  "aggiornato": 1798566116664,
   "prodotti": [
+    {
+      "id": 1798566116655,
+      "titolo": "comprami o finisci come nella immagine",
+      "descrizione": ",.,.comprami",
+      "prezzo": 0.1,
+      "categoria": [
+        "Altro"
+      ],
+      "foto": [
+        "images/cdc275503ebf7467.jpg"
+      ],
+      "linkOrigine": "",
+      "taglie": [],
+      "colori": []
+    },
     {
       "id": 1798563070973,
       "titolo": "Profumo 9 Collection 9PM",
