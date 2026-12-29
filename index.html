@@ -19,6 +19,7 @@
 </header>
 
 <nav id="categorie"></nav>
+<nav id="sottocategorie" aria-label="Categorie abbigliamento" hidden></nav>
 
 <main>
   <div class="griglia" id="griglia"></div>
@@ -49,7 +50,10 @@
 
 <!-- Dettaglio prodotto -->
 <dialog id="dettaglio">
-  <button class="icona chiudiX" data-chiudi aria-label="Chiudi">×</button>
+  <div class="testata-dettaglio">
+    <button id="condividi" type="button">Condividi</button>
+    <button class="icona chiudiX" data-chiudi aria-label="Chiudi">×</button>
+  </div>
   <div id="carosello"></div>
   <p id="contaFoto"></p>
   <div class="miniature" id="galleria"></div>

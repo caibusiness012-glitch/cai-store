@@ -11,8 +11,13 @@ const MAX_FOTO = 5;
 // Incolla qui l'indirizzo del tuo Worker Cloudflare
 const PAGAMENTI_URL = 'https://cai-pagamenti.caibusiness012.workers.dev';
 
-// Cambia qui le tue categorie
-const CATEGORIE = ['Abbigliamento', 'Elettronica', 'Casa', 'Sport', 'Altro'];
+// Cambia qui le categorie principali
+const CATEGORIE = ['Abbigliamento', 'Elettronica', 'Casa', 'Sport', 'Spedizione rapida', 'Lavoro', 'Altro'];
+const SOTTOCATEGORIE_ABBIGLIAMENTO = ['Uomo', 'Donna', 'Bambino', 'Neonato', 'Scarpe', 'Maglie', 'Pantaloni', 'Giacche', 'Accessori'];
+const CATEGORIE_PRODOTTO = [
+  ...CATEGORIE,
+  ...SOTTOCATEGORIE_ABBIGLIAMENTO.map(nome => 'Abbigliamento - ' + nome)
+];
 
 const $ = id => document.getElementById(id);
 const euro = n => new Intl.NumberFormat('it-IT', {style:'currency', currency:'EUR'}).format(n);
@@ -63,17 +68,49 @@ function elemento(tag, testo, classe) {
 }
 
 function disegnaCategorie() {
-  $('categorie').replaceChildren(...['Tutti', ...CATEGORIE].map(c => {
-    const b = elemento('button', c, c === categoria ? 'attiva' : '');
-    b.onclick = () => { categoria = c; disegnaCategorie(); disegnaProdotti(); };
+  const elementi = ['Tutti', ...CATEGORIE].map(c => {
+    const selezionata = c === 'Abbigliamento'
+      ? categoria === c || categoria.startsWith('Abbigliamento -')
+      : c === categoria;
+    const b = elemento('button', c, selezionata ? 'attiva' : '');
+    b.onclick = () => {
+      categoria = c;
+      disegnaCategorie();
+      disegnaProdotti();
+    };
     return b;
-  }));
+  });
+  $('categorie').replaceChildren(...elementi);
+
+  const sottoNav = $('sottocategorie');
+  const mostraSottoCategorie = categoria === 'Abbigliamento' || categoria.startsWith('Abbigliamento -');
+  sottoNav.hidden = !mostraSottoCategorie;
+  if (mostraSottoCategorie) {
+    const opzioni = [
+      ['Tutto abbigliamento', 'Abbigliamento'],
+      ...SOTTOCATEGORIE_ABBIGLIAMENTO.map(nome => [
+        nome === 'Bambino' ? 'Bambini' : nome,
+        'Abbigliamento - ' + nome
+      ])
+    ];
+    sottoNav.replaceChildren(...opzioni.map(([etichetta, valore]) => {
+      const b = elemento('button', etichetta, categoria === valore ? 'attiva' : '');
+      b.onclick = () => {
+        categoria = valore;
+        disegnaCategorie();
+        disegnaProdotti();
+      };
+      return b;
+    }));
+  }
 }
 
 function disegnaProdotti() {
   const testo = $('cerca').value.trim().toLowerCase();
   const lista = prodotti.filter(p =>
-    (categoria === 'Tutti' || p.categoria === categoria) &&
+    (categoria === 'Tutti' ||
+      p.categoria === categoria ||
+      (categoria === 'Abbigliamento' && typeof p.categoria === 'string' && p.categoria.startsWith('Abbigliamento'))) &&
     (p.titolo + ' ' + p.descrizione).toLowerCase().includes(testo));
 
   $('griglia').replaceChildren(...lista.map(p => {
@@ -287,6 +324,32 @@ function contaFoto(i) {
   $('contaFoto').textContent = totale > 1 ? (i + 1) + ' / ' + totale : '';
 }
 $('carosello').onscroll = () => contaFoto(Math.round($('carosello').scrollLeft / $('carosello').clientWidth));
+
+$('condividi').onclick = async () => {
+  const url = new URL(location.href);
+  url.searchParams.set('prodotto', String(aperto.id));
+  url.searchParams.delete('pagamento');
+  const dati = {
+    title: aperto.titolo,
+    text: aperto.titolo + ' · ' + euro(aperto.prezzo),
+    url: url.href
+  };
+
+  if (navigator.share) {
+    try { await navigator.share(dati); }
+    catch (errore) {
+      if (errore.name !== 'AbortError') avvisa('Condivisione non riuscita: ' + errore.message);
+    }
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(dati.url);
+    avvisa('Link del prodotto copiato.');
+  } catch {
+    window.prompt('Copia il link del prodotto:', dati.url);
+  }
+};
 
 $('modifica').onclick = () => { $('dettaglio').close(); apriModulo(aperto); };
 $('elimina').onclick = async () => {
@@ -511,7 +574,13 @@ if (!profilo && !leggi('accessoVisto', false)) apriAccesso();
 $('nuovo').onclick = () => apriModulo();
 $('cerca').oninput = disegnaProdotti;
 document.querySelectorAll('[data-chiudi]').forEach(b => b.onclick = () => b.closest('dialog').close());
-$('fCategoria').replaceChildren(...CATEGORIE.map(c => new Option(c)));
+$('fCategoria').replaceChildren(...CATEGORIE_PRODOTTO.map(c => {
+  const sottocategoria = c.replace('Abbigliamento - ', '');
+  const etichetta = c.startsWith('Abbigliamento - ')
+    ? 'Abbigliamento — ' + (sottocategoria === 'Bambino' ? 'Bambini' : sottocategoria)
+    : c;
+  return new Option(etichetta, c);
+}));
 disegnaCategorie();
 disegnaProdotti();
 
@@ -538,5 +607,11 @@ disegnaProdotti();
     history.replaceState(null, '', location.pathname);
   }
   disegnaProdotti();
+  const idCondiviso = new URLSearchParams(location.search).get('prodotto');
+  if (idCondiviso) {
+    const prodottoCondiviso = prodotti.find(p => String(p.id) === idCondiviso);
+    if (prodottoCondiviso) mostraDettaglio(prodottoCondiviso);
+    else avvisa('Il prodotto condiviso non è più disponibile.');
+  }
   aggiornaTestata();
 })();

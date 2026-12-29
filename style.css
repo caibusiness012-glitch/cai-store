@@ -18,9 +18,10 @@ header{position:sticky;top:0;z-index:10;background:var(--carta);border-bottom:1p
   -webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
 #cerca{background:var(--sfondo);flex:1 1 180px;max-width:360px;padding:9px 14px;border:1px solid var(--bordo);border-radius:20px}
 
-nav{display:flex;gap:8px;overflow-x:auto;padding:16px 24px}
+nav{display:flex;flex-wrap:wrap;gap:8px;overflow-x:visible;padding:16px 24px}
 nav button{border-radius:20px;white-space:nowrap}
 nav button.attiva{background:var(--testo);border-color:var(--testo);color:var(--sfondo)}
+#sottocategorie{padding:16px 24px;border-top:1px solid var(--bordo)}
 
 main{padding:0 24px 40px}
 .griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
@@ -67,6 +68,8 @@ body:not(.owner) #nuovo,body:not(.owner) #modifica,body:not(.owner) #elimina{dis
 #carosello img{flex:0 0 100%;width:100%;height:340px;object-fit:contain;scroll-snap-align:start}
 #contaFoto{text-align:center;color:var(--grigio);font-size:.8rem;margin:6px 0}
 .chiudiX{display:none}
+.testata-dettaglio{display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px}
+.testata-dettaglio .chiudiX{margin:0}
 
 /* ---------- Colori ---------- */
 #fColori{border:1px solid var(--bordo);border-radius:8px;padding:12px;margin-bottom:12px}
@@ -81,7 +84,8 @@ body:not(.owner) #nuovo,body:not(.owner) #modifica,body:not(.owner) #elimina{dis
   header{padding:10px 12px;gap:8px}
   #cerca{order:5;flex:1 0 100%;max-width:none;font-size:16px}
   #nuovo{position:fixed;right:16px;bottom:16px;border-radius:30px;padding:14px 20px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-  nav{padding:10px 12px;scrollbar-width:none}
+  nav{padding:10px 12px}
+  #sottocategorie{padding:10px 12px}
   nav button{padding:6px 14px;font-size:.9rem}
   main{padding:0 0 90px}
 
