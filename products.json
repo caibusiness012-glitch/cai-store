@@ -1,6 +1,31 @@
 {
-  "aggiornato": 1798553794035,
+  "aggiornato": 1798559145702,
   "prodotti": [
+    {
+      "id": 1798557842241,
+      "titolo": "DJ01 Action Cam 360° – Videocamera Rotante HD con Display, Luce LED e Supporto M",
+      "descrizione": "Cattura i tuoi momenti migliori con la videocamera DJ01! Compatta, pratica e dotata di testa rotante a 360°, display integrato e luce LED frontale. Ideale per viaggi, avventure e riprese quotidiane.\n\n**Specifiche tecniche:**\n- Risoluzione: HD\n- Rotazione: 360°\n- Display: integrato\n- Illuminazione: LED frontale\n- Memoria supportata: MicroSD fino a 128GB\n- Modello: DJ01\n- Certificazioni dichiarate: CE, FCC, RoHS",
+      "prezzo": 21.99,
+      "categoria": "Elettronica",
+      "foto": [
+        "https://sc04.alicdn.com/kf/H93cabbf43fc6463d9398c29eea6f1d05O.jpg",
+        "https://sc04.alicdn.com/kf/Hf725e15bb89449df9a67f2b2f0592373Q.png",
+        "https://sc04.alicdn.com/kf/H1d1a5c4659ea48a8984abc875707ca38q.png",
+        "https://sc04.alicdn.com/kf/H548d1149dab24eb3a339acdbe67d7404Y.jpg_250x250.jpg"
+      ],
+      "colori": [
+        {
+          "nome": "Nero",
+          "descrizione": "",
+          "foto": []
+        },
+        {
+          "nome": "Bianco",
+          "descrizione": "",
+          "foto": []
+        }
+      ]
+    },
     {
       "id": 1798553794016,
       "titolo": "Striscia a LED RGB da 5 Metri",
