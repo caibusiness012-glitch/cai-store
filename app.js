@@ -24,8 +24,7 @@ const euro = n => new Intl.NumberFormat('it-IT', {style:'currency', currency:'EU
 
 let prodotti = [], categoria = 'Home', foto = [], idModifica = null, aperto = null, db = null;
 let colori = [], coloreScelto = null, tagliaScelta = null, caricamenti = 0;
-let categorieEspanse = false, sottocategorieAbbigliamentoEspanse = false;
-let sottocategorieAbbigliamentoAttive = new Set();
+let categorieEspanse = false;
 
 const categorieDi = p => Array.isArray(p?.categoria)
   ? p.categoria
@@ -88,8 +87,6 @@ function disegnaCategorie() {
     const b = elemento('button', c, selezionata ? 'attiva' : '');
     b.onclick = () => {
       categoria = c;
-      if (c === 'Abbigliamento') sottocategorieAbbigliamentoAttive.clear();
-      else if (!c.startsWith('Abbigliamento -')) sottocategorieAbbigliamentoAttive.clear();
       disegnaCategorie();
       disegnaProdotti();
     };
@@ -115,40 +112,15 @@ function disegnaCategorie() {
         'Abbigliamento - ' + nome
       ])
     ];
-    const opzioniVisibili = sottocategorieAbbigliamentoEspanse
-      ? opzioni
-      : opzioni.slice(0, 4);
-    const elementiSotto = opzioniVisibili.map(([etichetta, valore]) => {
-      const attiva = valore === 'Abbigliamento'
-        ? sottocategorieAbbigliamentoAttive.size === 0
-        : sottocategorieAbbigliamentoAttive.has(valore);
-      const b = elemento('button', etichetta, attiva ? 'attiva' : '');
+    sottoNav.replaceChildren(...opzioni.map(([etichetta, valore]) => {
+      const b = elemento('button', etichetta, categoria === valore ? 'attiva' : '');
       b.onclick = () => {
-        if (valore === 'Abbigliamento') {
-          sottocategorieAbbigliamentoAttive.clear();
-          categoria = 'Abbigliamento';
-        } else {
-          if (sottocategorieAbbigliamentoAttive.has(valore)) sottocategorieAbbigliamentoAttive.delete(valore);
-          else sottocategorieAbbigliamentoAttive.add(valore);
-          categoria = sottocategorieAbbigliamentoAttive.size ? 'Abbigliamento - multiplo' : 'Abbigliamento';
-        }
+        categoria = valore;
         disegnaCategorie();
         disegnaProdotti();
       };
       return b;
-    });
-    const espandiSotto = elemento(
-      'button',
-      sottocategorieAbbigliamentoEspanse ? '▲ Meno' : '▼ Più',
-      ''
-    );
-    espandiSotto.setAttribute('aria-expanded', String(sottocategorieAbbigliamentoEspanse));
-    espandiSotto.onclick = () => {
-      sottocategorieAbbigliamentoEspanse = !sottocategorieAbbigliamentoEspanse;
-      disegnaCategorie();
-    };
-    elementiSotto.push(espandiSotto);
-    sottoNav.replaceChildren(...elementiSotto);
+    }));
   }
 }
 
@@ -160,12 +132,9 @@ function disegnaProdotti() {
   }
   const lista = prodotti.filter(p => {
     const categorie = categorieDi(p);
-    let categoriaCorretta = categoria === 'Home' || categorie.includes(categoria);
-    if (categoria === 'Abbigliamento') {
-      categoriaCorretta = categorie.some(c => c === 'Abbigliamento' || c.startsWith('Abbigliamento -'));
-    } else if (categoria === 'Abbigliamento - multiplo') {
-      categoriaCorretta = [...sottocategorieAbbigliamentoAttive].some(valore => categorie.includes(valore));
-    }
+    const categoriaCorretta = categoria === 'Home'
+      || categorie.includes(categoria)
+      || (categoria === 'Abbigliamento' && categorie.some(c => c === 'Abbigliamento' || c.startsWith('Abbigliamento -')));
     return categoriaCorretta
       && (p.titolo + ' ' + p.descrizione).toLowerCase().includes(testo);
   });
