@@ -1,0 +1,15 @@
+{
+  "aggiornato": 1798543586052,
+  "prodotti": [
+    {
+      "id": 1798543586045,
+      "titolo": "cai",
+      "descrizione": "prova dell prodotto e etodo di pagmento",
+      "prezzo": 0.1,
+      "categoria": "Altro",
+      "foto": [
+        "images/7cbdcefc702a9ca2.jpg"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+/* Il tema segue automaticamente quello del dispositivo */
+:root{color-scheme:light dark;--sfondo:#f6f6f4;--carta:#fff;--testo:#1c1c1c;--grigio:#6b6b6b;--bordo:#e3e3df;--accento:#1c1c1c;--suaccento:#fff;--errore:#b00020}
+@media (prefers-color-scheme:dark){
+  :root{--sfondo:#121212;--carta:#1b1b1b;--testo:#ededed;--grigio:#a0a0a0;--bordo:#2e2e2e;--accento:#ededed;--suaccento:#121212;--errore:#ff8a95}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,sans-serif;background:var(--sfondo);color:var(--testo)}
+button,input,select,textarea{font:inherit;color:inherit}
+button:disabled{opacity:.5;cursor:default}
+button{cursor:pointer;border:1px solid var(--bordo);background:var(--carta);border-radius:8px;padding:9px 16px}
+button.primario{background:var(--accento);border-color:var(--accento);color:var(--suaccento)}
+
+header{position:sticky;top:0;z-index:10;background:var(--carta);border-bottom:1px solid var(--bordo);
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 24px}
+/* Il logo prende il colore del testo, quindi si adatta al tema chiaro e scuro */
+.logo{width:98px;height:42px;margin-right:auto;background:var(--testo);
+  -webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
+#cerca{background:var(--sfondo);flex:1 1 180px;max-width:360px;padding:9px 14px;border:1px solid var(--bordo);border-radius:20px}
+
+nav{display:flex;gap:8px;overflow-x:auto;padding:16px 24px}
+nav button{border-radius:20px;white-space:nowrap}
+nav button.attiva{background:var(--testo);border-color:var(--testo);color:var(--sfondo)}
+
+main{padding:0 24px 40px}
+.griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.scheda{background:var(--carta);border:1px solid var(--bordo);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0}
+.scheda img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.scheda div{padding:12px}
+.scheda h3{font-size:1rem;margin-bottom:4px}
+.scheda p{color:var(--grigio);font-size:.9rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.scheda strong{display:block;margin-top:8px;font-size:1.1rem}
+#vuoto{text-align:center;color:var(--grigio);padding:60px 0}
+
+dialog{margin:auto;width:min(520px,94vw);max-height:92vh;border:0;border-radius:14px;padding:22px;background:var(--carta);color:var(--testo)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin-bottom:14px}
+label{display:block;font-size:.9rem;font-weight:600;margin-bottom:12px}
+label input,label select,label textarea{background:var(--sfondo);display:block;width:100%;margin-top:4px;padding:9px 12px;border:1px solid var(--bordo);border-radius:8px;font-weight:400}
+.miniature{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.miniature div{position:relative}
+.miniature img{width:72px;height:72px;object-fit:cover;border-radius:8px;cursor:pointer;display:block}
+.miniature button{position:absolute;top:2px;right:2px;padding:0;width:22px;height:22px;border-radius:50%;line-height:1}
+.azioni{flex-wrap:wrap;display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#fotoGrande{width:100%;max-height:360px;object-fit:contain;margin-bottom:10px}
+#dDescrizione{white-space:pre-wrap;margin:8px 0;color:var(--grigio)}
+.icona{position:relative;width:42px;height:42px;padding:0;border-radius:50%;display:grid;place-items:center;font-weight:600}
+.icona svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+#conta{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--accento);color:var(--suaccento);font-size:.7rem;line-height:18px}
+.scelte{display:grid;gap:8px}
+.accesso{display:flex;align-items:center;justify-content:center;gap:10px}
+.accesso svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.oppure{display:flex;align-items:center;gap:12px;margin:8px 0;color:var(--grigio);font-size:.85rem}
+.oppure::before,.oppure::after{content:"";flex:1;height:1px;background:var(--bordo)}
+.nota{color:var(--grigio);font-size:.85rem;margin:10px 0}
+.riga{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.riga img{width:52px;height:52px;object-fit:cover;border-radius:8px}
+.riga span{flex:1;min-width:0;overflow-wrap:anywhere}
+.riga button{padding:4px 10px}
+#avviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--testo);color:var(--sfondo);padding:10px 16px;border-radius:10px;font-size:.9rem;z-index:20}
+#errore{color:var(--errore);font-size:.9rem}
+/* Comandi visibili solo al proprietario */
+body:not(.owner) #nuovo,body:not(.owner) #modifica,body:not(.owner) #elimina{display:none}
+
+/* ---------- Foto del prodotto, da scorrere ---------- */
+#carosello{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#carosello img{flex:0 0 100%;width:100%;height:340px;object-fit:contain;scroll-snap-align:start}
+#contaFoto{text-align:center;color:var(--grigio);font-size:.8rem;margin:6px 0}
+.chiudiX{display:none}
+
+/* ---------- Telefono ---------- */
+@media (max-width:640px){
+  header{padding:10px 12px;gap:8px}
+  #cerca{order:5;flex:1 0 100%;max-width:none;font-size:16px}
+  #nuovo{position:fixed;right:16px;bottom:16px;border-radius:30px;padding:14px 20px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+  nav{padding:10px 12px;scrollbar-width:none}
+  nav button{padding:6px 14px;font-size:.9rem}
+  main{padding:0 0 90px}
+
+  /* prodotti in lista: foto a sinistra, dettagli a destra */
+  .griglia{grid-template-columns:1fr;gap:0}
+  .scheda{display:flex;align-items:stretch;border:0;border-top:1px solid var(--bordo);border-radius:0}
+  .scheda img{width:38%;max-width:160px;height:auto;aspect-ratio:1;align-self:center;margin:12px 0 12px 12px;border-radius:8px}
+  .scheda div{flex:1;min-width:0;padding:14px 12px}
+  .scheda h3,.scheda p{white-space:normal;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .scheda strong{font-size:1.3rem}
+
+  /* scheda prodotto a tutto schermo */
+  #dettaglio{margin:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:16px 16px 0}
+  .chiudiX{display:grid;margin:0 0 8px auto;font-size:1.4rem}
+  #carosello img{height:45dvh}
+  #dTitolo{font-size:1.2rem;font-weight:500}
+  #dPrezzo{display:block;font-size:1.8rem;margin-top:8px}
+  #azioniProdotto{position:sticky;bottom:0;background:var(--carta);padding:12px 0;border-top:1px solid var(--bordo)}
+  #azioniProdotto [data-chiudi]{display:none}
+  #alCarrello{order:-1;flex:1 0 100%;border-radius:30px;padding:14px}
+}
