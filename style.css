@@ -98,9 +98,16 @@ body:not(.owner) .owner-only{display:none}
 #carosello{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 #carosello img{flex:0 0 100%;width:100%;height:340px;object-fit:contain;scroll-snap-align:start}
 #contaFoto{text-align:center;color:var(--grigio);font-size:.8rem;margin:6px 0}
-.chiudiX{display:none}
+.chiudiX{display:grid;font-size:1.4rem}
 .testata-dettaglio{display:flex;justify-content:flex-end;gap:8px;margin-bottom:8px}
 .testata-dettaglio .chiudiX{margin:0}
+.contenuto-dettaglio{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:24px}
+.media-dettaglio{min-width:0}
+.info-dettaglio{min-width:0}
+#dettaglio{width:min(1100px,94vw);padding:18px}
+#dPrezzo{display:block;font-size:1.8rem;margin:8px 0 12px}
+#dettaglio #carosello img{height:min(65vh,620px)}
+#dettaglio .info-dettaglio #azioniProdotto{margin-top:24px}
 
 /* ---------- Colori ---------- */
 #fColori{border:1px solid var(--bordo);border-radius:8px;padding:12px;margin-bottom:12px}
@@ -143,6 +150,8 @@ body:not(.owner) .owner-only{display:none}
 
   /* scheda prodotto a tutto schermo */
   #dettaglio{margin:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:16px 16px 0}
+  .contenuto-dettaglio{display:block}
+  .testata-dettaglio{position:sticky;top:0;z-index:2;background:var(--carta);padding-bottom:8px}
   .chiudiX{display:grid;margin:0 0 8px auto;font-size:1.4rem}
   #carosello img{height:45dvh}
   #dTitolo{font-size:1.2rem;font-weight:500}

@@ -816,6 +816,11 @@ if (!profilo && !leggi('accessoVisto', false)) apriAccesso();
 $('nuovo').onclick = () => apriModulo();
 $('cerca').oninput = disegnaProdotti;
 document.querySelectorAll('[data-chiudi]').forEach(b => b.onclick = () => b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.onclick = evento => {
+    if (evento.target === dialog) dialog.close();
+  };
+});
 $('listaCategorie').replaceChildren(...CATEGORIE_PRODOTTO.map(c => {
   const sottocategoria = c.replace('Abbigliamento - ', '');
   const etichetta = c.startsWith('Abbigliamento - ')
