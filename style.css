@@ -68,6 +68,14 @@ body:not(.owner) #nuovo,body:not(.owner) #modifica,body:not(.owner) #elimina{dis
 #contaFoto{text-align:center;color:var(--grigio);font-size:.8rem;margin:6px 0}
 .chiudiX{display:none}
 
+/* ---------- Colori ---------- */
+#fColori{border:1px solid var(--bordo);border-radius:8px;padding:12px;margin-bottom:12px}
+#fColori legend{font-size:.9rem;font-weight:600;padding:0 6px}
+.colore{border-bottom:1px solid var(--bordo);padding-bottom:12px;margin-bottom:12px}
+#sceltaColori{margin:12px 0}
+#bottoniColore{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#bottoniColore button.attivo{border-color:var(--testo);box-shadow:0 0 0 1px var(--testo)}
+
 /* ---------- Telefono ---------- */
 @media (max-width:640px){
   header{padding:10px 12px;gap:8px}
@@ -91,7 +99,8 @@ body:not(.owner) #nuovo,body:not(.owner) #modifica,body:not(.owner) #elimina{dis
   #carosello img{height:45dvh}
   #dTitolo{font-size:1.2rem;font-weight:500}
   #dPrezzo{display:block;font-size:1.8rem;margin-top:8px}
-  #azioniProdotto{position:sticky;bottom:0;background:var(--carta);padding:12px 0;border-top:1px solid var(--bordo)}
+  #azioniProdotto{position:sticky;bottom:0;background:var(--carta);margin:12px -16px 0;padding:12px 16px;border-top:1px solid var(--bordo)}
   #azioniProdotto [data-chiudi]{display:none}
+  #galleria{display:none}
   #alCarrello{order:-1;flex:1 0 100%;border-radius:30px;padding:14px}
 }

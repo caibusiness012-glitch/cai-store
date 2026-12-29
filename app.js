@@ -18,6 +18,10 @@ const $ = id => document.getElementById(id);
 const euro = n => new Intl.NumberFormat('it-IT', {style:'currency', currency:'EUR'}).format(n);
 
 let prodotti = [], categoria = 'Tutti', foto = [], idModifica = null, aperto = null, db = null;
+let colori = [], coloreScelto = null, caricamenti = 0;
+
+// Foto da mostrare: quelle del colore se ci sono, altrimenti quelle del prodotto
+const fotoDi = (p, c) => c?.foto.length ? c.foto : p.foto.length ? p.foto : p.colori?.find(x => x.foto.length)?.foto || [];
 
 /* ---------- Salvataggio (solo sul computer del proprietario, con server.py) ---------- */
 let owner = false;
@@ -74,7 +78,7 @@ function disegnaProdotti() {
 
   $('griglia').replaceChildren(...lista.map(p => {
     const scheda = elemento('button', '', 'scheda');
-    const img = elemento('img'); img.src = p.foto[0]; img.alt = p.titolo;
+    const img = elemento('img'); img.src = fotoDi(p)[0]; img.alt = p.titolo;
     const info = elemento('div');
     info.append(elemento('h3', p.titolo), elemento('p', p.descrizione), elemento('strong', euro(p.prezzo)));
     scheda.append(img, info);
@@ -104,55 +108,97 @@ function riduci(file) {
   });
 }
 
-function disegnaAnteprime() {
-  $('anteprime').replaceChildren(...foto.map((src, i) => {
-    const box = elemento('div'), img = elemento('img'), x = elemento('button', '×');
-    img.src = src; img.alt = 'Foto ' + (i + 1);
-    x.type = 'button'; x.title = 'Rimuovi';
-    x.onclick = () => { foto.splice(i, 1); disegnaAnteprime(); };
-    box.append(img, x);
+// Crea il riquadro per caricare le foto (file o link) e le mette nella lista indicata
+function selettoreFoto(lista) {
+  const box = elemento('div'), miniature = elemento('div', '', 'miniature');
+  const etichettaFile = elemento('label', 'Immagini (massimo ' + MAX_FOTO + ')'), file = elemento('input');
+  file.type = 'file'; file.accept = 'image/*'; file.multiple = true;
+  etichettaFile.append(file);
+  const etichettaLink = elemento('label', "Oppure incolla il link di un'immagine"), campo = elemento('input');
+  campo.type = 'url'; campo.placeholder = 'https://…';
+  etichettaLink.append(campo);
+  const bottone = elemento('button', 'Aggiungi link');
+  bottone.type = 'button'; bottone.style.marginBottom = '12px';
+  const troppe = () => $('errore').textContent = 'Puoi mettere al massimo ' + MAX_FOTO + ' immagini.';
+
+  function disegna() {
+    miniature.replaceChildren(...lista.map((src, i) => {
+      const m = elemento('div'), img = elemento('img'), x = elemento('button', '×');
+      img.src = src; img.alt = 'Foto ' + (i + 1);
+      x.type = 'button'; x.title = 'Rimuovi';
+      x.onclick = () => { lista.splice(i, 1); disegna(); };
+      m.append(img, x);
+      return m;
+    }));
+  }
+  file.onchange = async () => {
+    const files = [...file.files];
+    file.value = ''; $('errore').textContent = '';
+    caricamenti++;
+    for (const f of files) {
+      if (lista.length >= MAX_FOTO) { troppe(); break; }
+      try {
+        const foto = await riduci(f);
+        if (lista.length < MAX_FOTO) lista.push(foto); else troppe();
+      } catch { $('errore').textContent = 'Formato non supportato: ' + f.name; }
+    }
+    caricamenti--;
+    disegna();
+  };
+  function aggiungiLink() {
+    const link = campo.value.trim();
+    if (!link) return;
+    if (lista.length >= MAX_FOTO) return troppe();
+    if (!/^https?:\/\//i.test(link)) { $('errore').textContent = 'Il link deve iniziare con https://'; return; }
+    const prova = new Image();
+    $('errore').textContent = 'Controllo il link…';
+    caricamenti++;
+    prova.onload = () => {
+      caricamenti--;
+      if (lista.length >= MAX_FOTO) return troppe();
+      lista.push(link);
+      campo.value = ''; $('errore').textContent = '';
+      disegna();
+    };
+    prova.onerror = () => {
+      caricamenti--;
+      $('errore').textContent = 'Il link non apre un\'immagine. Copia l\'indirizzo dell\'immagine, non della pagina.';
+    };
+    prova.src = link;
+  }
+  bottone.onclick = aggiungiLink;
+  campo.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); aggiungiLink(); } };
+  disegna();
+  box.append(etichettaFile, etichettaLink, bottone, miniature);
+  return box;
+}
+
+function disegnaColori() {
+  $('listaColori').replaceChildren(...colori.map(c => {
+    const box = elemento('div', '', 'colore');
+    const etichettaNome = elemento('label', 'Nome del colore'), nome = elemento('input');
+    nome.value = c.nome; nome.maxLength = 30; nome.required = true; nome.placeholder = 'es. Nero';
+    nome.oninput = () => c.nome = nome.value;
+    etichettaNome.append(nome);
+    const etichettaTesto = elemento('label', 'Descrizione per questo colore (facoltativa)'), testo = elemento('textarea');
+    testo.value = c.descrizione; testo.rows = 3;
+    testo.oninput = () => c.descrizione = testo.value;
+    etichettaTesto.append(testo);
+    const togli = elemento('button', 'Rimuovi colore');
+    togli.type = 'button';
+    togli.onclick = () => { colori.splice(colori.indexOf(c), 1); disegnaColori(); };
+    box.append(etichettaNome, etichettaTesto, selettoreFoto(c.foto), togli);
     return box;
   }));
 }
-
-$('fImmagini').onchange = async e => {
-  const files = [...e.target.files];
-  e.target.value = '';
-  $('salva').disabled = true;
-  $('errore').textContent = '';
-  if (foto.length + files.length > MAX_FOTO) $('errore').textContent = 'Puoi mettere al massimo ' + MAX_FOTO + ' immagini.';
-  for (const f of files.slice(0, MAX_FOTO - foto.length)) {
-    try { foto.push(await riduci(f)); }
-    catch { $('errore').textContent = 'Formato non supportato: ' + f.name; }
-  }
-  disegnaAnteprime();
-  $('salva').disabled = false;
-};
-
-function aggiungiLink() {
-  const link = $('fLink').value.trim();
-  if (!link) return;
-  if (foto.length >= MAX_FOTO) { $('errore').textContent = 'Puoi mettere al massimo ' + MAX_FOTO + ' immagini.'; return; }
-  if (!/^https?:\/\//i.test(link)) { $('errore').textContent = 'Il link deve iniziare con https://'; return; }
-  const prova = new Image(), modulo = foto;
-  $('errore').textContent = 'Controllo il link…';
-  prova.onload = () => {
-    if (modulo !== foto || foto.length >= MAX_FOTO) return;
-    foto.push(link);
-    $('fLink').value = ''; $('errore').textContent = '';
-    disegnaAnteprime();
-  };
-  prova.onerror = () => $('errore').textContent = 'Il link non apre un\'immagine. Copia l\'indirizzo dell\'immagine, non della pagina.';
-  prova.src = link;
-}
-$('aggiungiLink').onclick = aggiungiLink;
-$('fLink').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); aggiungiLink(); } };
+$('aggiungiColore').onclick = () => { colori.push({nome: '', descrizione: '', foto: []}); disegnaColori(); };
 
 /* ---------- Aggiungi / modifica ---------- */
 function apriModulo(p) {
   $('form').reset();
   idModifica = p ? p.id : null;
   foto = p ? [...p.foto] : [];
+  colori = (p?.colori || []).map(c => ({...c, foto: [...c.foto]}));
   $('titoloModulo').textContent = p ? 'Modifica prodotto' : 'Nuovo prodotto';
   $('errore').textContent = '';
   if (p) {
@@ -163,20 +209,28 @@ function apriModulo(p) {
   } else if (categoria !== 'Tutti') {
     $('fCategoria').value = categoria;
   }
-  disegnaAnteprime();
+  $('fotoProdotto').replaceChildren(selettoreFoto(foto));
+  disegnaColori();
   $('modulo').showModal();
 }
 
 $('form').onsubmit = async e => {
   e.preventDefault();
-  if (!foto.length) { $('errore').textContent = 'Aggiungi almeno un\'immagine.'; return; }
+  if (caricamenti) { $('errore').textContent = 'Attendi il caricamento delle immagini e riprova.'; return; }
+  const nomi = colori.map(c => c.nome.trim().toLowerCase());
+  if (nomi.some(n => !n)) { $('errore').textContent = 'Scrivi il nome di ogni colore.'; return; }
+  if (new Set(nomi).size !== nomi.length) { $('errore').textContent = 'Due colori hanno lo stesso nome.'; return; }
+  if (!foto.length && (!colori.length || colori.some(c => !c.foto.length))) {
+    $('errore').textContent = 'Aggiungi le immagini del prodotto, oppure almeno una per ogni colore.'; return;
+  }
   const p = {
     id: idModifica ?? Date.now(),
     titolo: $('fTitolo').value.trim(),
     descrizione: $('fDescrizione').value.trim(),
     prezzo: Number($('fPrezzo').value),
     categoria: $('fCategoria').value,
-    foto: [...foto]
+    foto: [...foto],
+    colori: colori.map(c => ({nome: c.nome.trim(), descrizione: c.descrizione.trim(), foto: [...c.foto]}))
   };
   const lista = [...prodotti];
   const i = lista.findIndex(x => x.id === p.id);
@@ -193,27 +247,44 @@ $('form').onsubmit = async e => {
 /* ---------- Dettaglio ---------- */
 function mostraDettaglio(p) {
   aperto = p;
-  $('carosello').replaceChildren(...p.foto.map((src, i) => {
-    const img = elemento('img'); img.src = src; img.alt = p.titolo + ' - foto ' + (i + 1);
+  coloreScelto = p.colori?.[0] || null;
+  $('dTitolo').textContent = p.titolo;
+  $('dPrezzo').textContent = euro(p.prezzo);
+  $('sceltaColori').hidden = !coloreScelto;
+  $('bottoniColore').replaceChildren(...(p.colori || []).map(c => {
+    const b = elemento('button', c.nome);
+    b.type = 'button';
+    b.onclick = () => { coloreScelto = c; mostraColore(); };
+    return b;
+  }));
+  $('elimina').textContent = 'Elimina';
+  $('alCarrello').textContent = 'Aggiungi al carrello';
+  $('dettaglio').showModal();
+  mostraColore();
+  $('dettaglio').scrollTop = 0;
+}
+// Aggiorna foto e descrizione in base al colore scelto
+function mostraColore() {
+  const foto = fotoDi(aperto, coloreScelto);
+  $('carosello').replaceChildren(...foto.map((src, i) => {
+    const img = elemento('img'); img.src = src; img.alt = aperto.titolo + ' - foto ' + (i + 1);
     return img;
   }));
-  contaFoto(0);
-  $('galleria').replaceChildren(...(p.foto.length > 1 ? p.foto : []).map((src, i) => {
+  $('galleria').replaceChildren(...(foto.length > 1 ? foto : []).map((src, i) => {
     const img = elemento('img'); img.src = src; img.alt = 'Foto ' + (i + 1);
     img.onclick = () => $('carosello').scrollTo({left: i * $('carosello').clientWidth, behavior: 'smooth'});
     return img;
   }));
-  $('dTitolo').textContent = p.titolo;
-  $('dPrezzo').textContent = euro(p.prezzo);
-  $('dDescrizione').textContent = p.descrizione;
-  $('elimina').textContent = 'Elimina';
-  $('alCarrello').textContent = 'Aggiungi al carrello';
-  $('dettaglio').showModal();
   $('carosello').scrollLeft = 0;
-  $('dettaglio').scrollTop = 0;
+  contaFoto(0);
+  $('dDescrizione').textContent = coloreScelto?.descrizione || aperto.descrizione;
+  $('nomeColore').textContent = coloreScelto?.nome || '';
+  [...$('bottoniColore').children].forEach(b => b.classList.toggle('attivo', b.textContent === coloreScelto?.nome));
+  $('alCarrello').textContent = 'Aggiungi al carrello';
 }
 function contaFoto(i) {
-  $('contaFoto').textContent = aperto.foto.length > 1 ? (i + 1) + ' / ' + aperto.foto.length : '';
+  const totale = fotoDi(aperto, coloreScelto).length;
+  $('contaFoto').textContent = totale > 1 ? (i + 1) + ' / ' + totale : '';
 }
 $('carosello').onscroll = () => contaFoto(Math.round($('carosello').scrollLeft / $('carosello').clientWidth));
 
@@ -225,7 +296,8 @@ $('elimina').onclick = async () => {
   catch { $('dettaglio').close(); avvisa('Eliminazione non riuscita: controlla che server.py sia acceso.'); return; }
   $('dettaglio').close();
   disegnaProdotti();
-  delete carrello[aperto.id]; scrivi('carrello', carrello); aggiornaTestata();
+  for (const chiave of Object.keys(carrello)) if (chiave.split('|')[0] === String(aperto.id)) delete carrello[chiave];
+  scrivi('carrello', carrello); aggiornaTestata();
 };
 
 /* ---------- Profilo e carrello ---------- */
@@ -369,11 +441,19 @@ $('esci').onclick = () => {
   aggiornaTestata();
 };
 
-const nelCarrello = () => prodotti.filter(p => carrello[p.id] > 0);
+// Nel carrello ogni voce è "id" oppure "id|colore"
+const chiaveDi = (p, c) => c ? p.id + '|' + c.nome : String(p.id);
+const nelCarrello = () => Object.entries(carrello).map(([chiave, quantita]) => {
+  const p = prodotti.find(x => chiave.split('|')[0] === String(x.id));
+  if (!p) return null;
+  const colore = p.colori?.find(c => chiaveDi(p, c) === chiave) || null;
+  if (chiaveDi(p, colore) !== chiave || (p.colori?.length && !colore)) return null;
+  return {chiave, p, colore, quantita};
+}).filter(Boolean);
 function aggiornaTestata() {
   if (profilo) $('apriProfilo').textContent = profilo.nome[0].toUpperCase();
   else $('apriProfilo').innerHTML = iconaUtente;
-  const n = nelCarrello().reduce((t, p) => t + carrello[p.id], 0);
+  const n = nelCarrello().reduce((t, v) => t + v.quantita, 0);
   $('conta').textContent = n;
   $('conta').hidden = !n;
 }
@@ -385,22 +465,23 @@ function cambia(id, quanto) {
 }
 function disegnaCarrello() {
   const lista = nelCarrello();
-  $('righe').replaceChildren(...lista.map(p => {
+  $('righe').replaceChildren(...lista.map(({chiave, p, colore, quantita}) => {
     const riga = elemento('div', '', 'riga'), img = elemento('img');
-    img.src = p.foto[0]; img.alt = '';
+    img.src = fotoDi(p, colore)[0]; img.alt = '';
     const meno = elemento('button', '−'), piu = elemento('button', '+');
-    meno.onclick = () => { cambia(p.id, -1); disegnaCarrello(); };
-    piu.onclick = () => { cambia(p.id, 1); disegnaCarrello(); };
-    riga.append(img, elemento('span', p.titolo + ' · ' + euro(p.prezzo)), meno, elemento('b', carrello[p.id]), piu);
+    meno.onclick = () => { cambia(chiave, -1); disegnaCarrello(); };
+    piu.onclick = () => { cambia(chiave, 1); disegnaCarrello(); };
+    const nome = p.titolo + (colore ? ' (' + colore.nome + ')' : '');
+    riga.append(img, elemento('span', nome + ' · ' + euro(p.prezzo)), meno, elemento('b', quantita), piu);
     return riga;
   }));
-  $('totale').textContent = lista.length ? 'Totale: ' + euro(lista.reduce((t, p) => t + p.prezzo * carrello[p.id], 0)) : 'Il carrello è vuoto.';
+  $('totale').textContent = lista.length ? 'Totale: ' + euro(lista.reduce((t, v) => t + v.p.prezzo * v.quantita, 0)) : 'Il carrello è vuoto.';
   $('ordina').hidden = !lista.length;
 }
 
 $('apriProfilo').onclick = () => apriAccesso();
 $('apriCarrello').onclick = () => conProfilo(() => { $('esito').textContent = ''; disegnaCarrello(); $('carrello').showModal(); });
-$('alCarrello').onclick = () => conProfilo(() => { cambia(aperto.id, 1); $('alCarrello').textContent = 'Aggiunto ✓'; });
+$('alCarrello').onclick = () => conProfilo(() => { cambia(chiaveDi(aperto, coloreScelto), 1); $('alCarrello').textContent = 'Aggiunto ✓'; });
 $('ordina').textContent = 'Paga con carta';
 $('ordina').onclick = () => conProfilo(async () => {
   if (!PAGAMENTI_URL) { $('esito').textContent = 'Pagamenti non ancora attivi.'; return; }
@@ -410,7 +491,7 @@ $('ordina').onclick = () => conProfilo(async () => {
     const risposta = await fetch(PAGAMENTI_URL, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({articoli: nelCarrello().map(p => ({id: p.id, quantita: carrello[p.id]})), email: profilo.contatto})
+      body: JSON.stringify({articoli: nelCarrello().map(v => ({id: v.p.id, colore: v.colore?.nome, quantita: v.quantita})), email: profilo.contatto})
     });
     const dati = await risposta.json();
     if (!dati.url) throw new Error(dati.errore);

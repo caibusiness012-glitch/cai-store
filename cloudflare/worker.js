@@ -38,16 +38,17 @@ export default {
       });
       if (typeof email === 'string' && /^\S+@\S+\.\S+$/.test(email)) dati.set('customer_email', email);
 
-      articoli.forEach(({id, quantita}, i) => {
+      articoli.forEach(({id, colore, quantita}, i) => {
         const p = prodotti.find(x => x.id === id);
-        if (!p || !Number.isInteger(quantita) || quantita < 1 || quantita > 99) {
+        const scelto = p?.colori?.find(c => c.nome === colore);
+        if (!p || (p.colori?.length && !scelto) || !Number.isInteger(quantita) || quantita < 1 || quantita > 99) {
           throw new Error('Un prodotto del carrello non è più disponibile');
         }
         const voce = `line_items[${i}]`;
         dati.set(`${voce}[quantity]`, quantita);
         dati.set(`${voce}[price_data][currency]`, 'eur');
         dati.set(`${voce}[price_data][unit_amount]`, Math.round(p.prezzo * 100));
-        dati.set(`${voce}[price_data][product_data][name]`, p.titolo);
+        dati.set(`${voce}[price_data][product_data][name]`, scelto ? `${p.titolo} - ${scelto.nome}` : p.titolo);
       });
 
       const stripe = await fetch('https://api.stripe.com/v1/checkout/sessions', {

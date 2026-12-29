@@ -14,9 +14,10 @@ def salva(prodotti):
     immagini = CARTELLA / "images"
     immagini.mkdir(exist_ok=True)
     usate = set()
-    for p in prodotti:
+    voci = [v for p in prodotti for v in [p, *p.get("colori", [])]]
+    for v in voci:
         foto = []
-        for f in p["foto"][:5]:
+        for f in v["foto"][:5]:
             if f.startswith("data:image/jpeg;base64,"):
                 dati = base64.b64decode(f.split(",", 1)[1])
                 nome = hashlib.sha1(dati).hexdigest()[:16] + ".jpg"
@@ -24,7 +25,7 @@ def salva(prodotti):
                 f = "images/" + nome
             foto.append(f)
             usate.add(f)
-        p["foto"] = foto
+        v["foto"] = foto
 
     file = CARTELLA / "products.json"
     if file.exists():

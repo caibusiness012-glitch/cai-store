@@ -4,9 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cai Corporation</title>
-<link rel="icon" type="image/png" href="logo.png">
 <link rel="stylesheet" href="style.css">
-
 </head>
 <body>
 
@@ -31,18 +29,16 @@
 <dialog id="modulo">
   <form id="form">
     <h2 id="titoloModulo">Nuovo prodotto</h2>
-    <label>Immagini (massimo 5)
-      <input id="fImmagini" type="file" accept="image/*" multiple>
-    </label>
-    <label>Oppure incolla il link di un'immagine
-      <input id="fLink" type="url" placeholder="https://…">
-    </label>
-    <button type="button" id="aggiungiLink" style="margin-bottom:12px">Aggiungi link</button>
-    <div class="miniature" id="anteprime"></div>
+    <div id="fotoProdotto"></div>
     <label>Titolo <input id="fTitolo" required maxlength="80"></label>
     <label>Descrizione <textarea id="fDescrizione" rows="4" required></textarea></label>
     <label>Prezzo (€) <input id="fPrezzo" type="number" min="0" step="0.01" required></label>
     <label>Categoria <select id="fCategoria"></select></label>
+    <fieldset id="fColori">
+      <legend>Colori (facoltativo)</legend>
+      <div id="listaColori"></div>
+      <button type="button" id="aggiungiColore">+ Aggiungi colore</button>
+    </fieldset>
     <p id="errore"></p>
     <div class="azioni">
       <button type="button" data-chiudi>Annulla</button>
@@ -59,6 +55,10 @@
   <div class="miniature" id="galleria"></div>
   <h2 id="dTitolo"></h2>
   <strong id="dPrezzo"></strong>
+  <div id="sceltaColori" hidden>
+    <p>Colore: <b id="nomeColore"></b></p>
+    <div id="bottoniColore"></div>
+  </div>
   <p id="dDescrizione"></p>
   <div class="azioni" id="azioniProdotto">
     <button id="elimina">Elimina</button>
