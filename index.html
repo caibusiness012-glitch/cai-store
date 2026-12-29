@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cai Corporation</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cai Corporation">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/app-icon-180.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -108,7 +112,9 @@
   <div id="profiloAttivo" hidden>
     <h2 id="pNome"></h2>
     <p class="nota" id="pInfo"></p>
+    <p class="nota">Su iPhone aggiungi il negozio alla schermata Home per ricevere notifiche.</p>
     <div class="azioni">
+      <button type="button" id="provaNotifica">Invia notifica di prova</button>
       <button id="esci">Esci</button>
       <button class="primario" data-chiudi>Chiudi</button>
     </div>

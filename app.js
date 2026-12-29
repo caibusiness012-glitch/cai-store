@@ -496,6 +496,42 @@ $('formAccesso').onsubmit = e => {
   if (azione) azione();
 };
 $('accesso').onclose = () => { inSospeso = null; scrivi('accessoVisto', true); };
+$('provaNotifica').onclick = async () => {
+  const bottone = $('provaNotifica');
+  bottone.disabled = true;
+  try {
+    if (!('serviceWorker' in navigator) || !('Notification' in window)) {
+      throw new Error('Questo browser non supporta le notifiche.');
+    }
+    if (!window.isSecureContext) throw new Error('Apri il negozio tramite HTTPS.');
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const installata = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (ios && !installata) {
+      throw new Error('Su iPhone aggiungi prima il negozio alla schermata Home.');
+    }
+    const permesso = await Notification.requestPermission();
+    if (permesso !== 'granted') {
+      throw new Error('Consenti le notifiche nelle impostazioni di questo dispositivo.');
+    }
+    const registrazione = await navigator.serviceWorker.register(
+      new URL('service-worker.js', document.baseURI)
+    );
+    await registrazione.showNotification('Cai Corporation', {
+      body: 'Notifica di prova: il negozio può inviare avvisi su questo dispositivo.',
+      icon: new URL('icons/app-icon.svg', document.baseURI).href,
+      badge: new URL('icons/app-icon.svg', document.baseURI).href,
+      tag: 'cai-notifica-prova',
+      renotify: true,
+      vibrate: [250, 120, 250],
+      data: {url: location.href}
+    });
+    avvisa('Notifica di prova inviata su questo dispositivo.');
+  } catch (errore) {
+    avvisa('Notifica non inviata: ' + errore.message);
+  } finally {
+    bottone.disabled = false;
+  }
+};
 $('esci').onclick = () => {
   if (auth) fb.signOut(auth);
   profilo = null; carrello = {};

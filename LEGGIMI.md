@@ -16,6 +16,14 @@
 ## Aggiornare il sito
 Dopo le modifiche ai prodotti: in GitHub Desktop, Commit e poi Push.
 
+## Notifica di prova su iPhone
+1. Pubblica gli aggiornamenti del sito su GitHub Pages.
+2. In Safari su iPhone apri il negozio, tocca Condividi e scegli Aggiungi alla schermata Home.
+3. Apri il negozio dall'icona installata e accedi al profilo.
+4. Tocca Invia notifica di prova e consenti gli avvisi.
+
+Il suono e la vibrazione dipendono dalle impostazioni di notifica e dalle modalità Full immersion dell'iPhone. Questa prova mostra una notifica sul dispositivo; gli avvisi automatici per le vendite richiedono ancora un webhook Stripe live e un servizio push configurato.
+
 ## Importante
 - Online i clienti vedono i prodotti ma non possono modificarli.
 - Gli ordini sono di prova: nessun pagamento e nessun ordine ti viene inviato.
