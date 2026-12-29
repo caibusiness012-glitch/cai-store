@@ -734,8 +734,8 @@ $('provaNotifica').onclick = async () => {
     );
     await registrazione.showNotification('Cai Corporation', {
       body: 'Notifica di prova: il negozio può inviare avvisi su questo dispositivo.',
-      icon: new URL('icons/app-icon.svg', document.baseURI).href,
-      badge: new URL('icons/app-icon.svg', document.baseURI).href,
+      icon: new URL('icons/app-icon-192.png', document.baseURI).href,
+      badge: new URL('icons/app-icon-192.png', document.baseURI).href,
       tag: 'cai-notifica-prova',
       renotify: true,
       vibrate: [250, 120, 250],
