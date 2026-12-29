@@ -16,6 +16,7 @@
   <div class="logo" role="img" aria-label="Cai Corporation"></div>
   <input id="cerca" type="search" placeholder="Cerca prodotti…" aria-label="Cerca prodotti">
   <button class="primario" id="nuovo">+ Aggiungi prodotto</button>
+  <button class="primario owner-only" id="visualizzaInfoProdotti" type="button">Visualizza info prodotti</button>
   <button class="icona" id="apriCarrello" aria-label="Carrello" title="Carrello">
     <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="conta" hidden></span>
   </button>
@@ -26,6 +27,16 @@
 <nav id="sottocategorie" aria-label="Categorie abbigliamento" hidden></nav>
 
 <main>
+  <section id="homeNegozio" hidden>
+    <div class="riquadro-home">
+      <h2>Continua ad acquistare</h2>
+      <div class="prodotti-home" id="prodottiRecenti"></div>
+    </div>
+    <div class="riquadro-home">
+      <h2>Per te</h2>
+      <div class="prodotti-home" id="prodottiConsigliati"></div>
+    </div>
+  </section>
   <div class="griglia" id="griglia"></div>
   <p id="vuoto">Nessun prodotto qui per ora.</p>
 </main>
@@ -38,18 +49,39 @@
     <label>Titolo <input id="fTitolo" required maxlength="80"></label>
     <label>Descrizione <textarea id="fDescrizione" rows="4" required></textarea></label>
     <label>Prezzo (€) <input id="fPrezzo" type="number" min="0" step="0.01" required></label>
-    <label>Categoria <select id="fCategoria"></select></label>
+    <fieldset id="fCategorie">
+      <legend>Categorie (massimo 3)</legend>
+      <div id="listaCategorie"></div>
+    </fieldset>
+    <fieldset id="fTaglie" hidden>
+      <legend>Taglie disponibili</legend>
+      <label>Taglie separate da virgola
+        <input id="fTaglieDisponibili" placeholder="es. XS, S, M, L, XL">
+      </label>
+    </fieldset>
     <fieldset id="fColori">
       <legend>Colori (facoltativo)</legend>
       <div id="listaColori"></div>
       <button type="button" id="aggiungiColore">+ Aggiungi colore</button>
     </fieldset>
+    <label>Link del prodotto originale
+      <input id="fLinkOrigine" type="url" placeholder="https://…">
+    </label>
     <p id="errore"></p>
     <div class="azioni">
       <button type="button" data-chiudi>Annulla</button>
       <button class="primario" id="salva">Salva</button>
     </div>
   </form>
+</dialog>
+
+<!-- Informazioni prodotti per lo sviluppatore -->
+<dialog id="infoProdottiModulo">
+  <h2>Info prodotti</h2>
+  <div id="listaInfoProdotti" class="lista-info-prodotti"></div>
+  <div class="azioni">
+    <button type="button" data-chiudi>Chiudi</button>
+  </div>
 </dialog>
 
 <!-- Dettaglio prodotto -->
@@ -66,6 +98,11 @@
   <div id="sceltaColori" hidden>
     <p>Colore: <b id="nomeColore"></b></p>
     <div id="bottoniColore"></div>
+  </div>
+  <div id="sceltaTaglie" hidden>
+    <label>Taglia
+      <select id="tagliaProdotto"></select>
+    </label>
   </div>
   <p id="dDescrizione"></p>
   <div class="azioni" id="azioniProdotto">

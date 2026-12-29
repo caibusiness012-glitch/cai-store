@@ -12,7 +12,7 @@ const MAX_FOTO = 5;
 const PAGAMENTI_URL = 'https://cai-pagamenti.caibusiness012.workers.dev';
 
 // Cambia qui le categorie principali
-const CATEGORIE = ['Abbigliamento', 'Elettronica', 'Casa', 'Sport', 'Spedizione rapida', 'Lavoro', 'Altro'];
+const CATEGORIE = ['Abbigliamento', 'Elettronica', 'Casa', 'Sport', 'Profumi', 'Accessori', 'Spedizione rapida', 'Lavoro', 'Best Finds', 'Altro'];
 const SOTTOCATEGORIE_ABBIGLIAMENTO = ['Uomo', 'Donna', 'Bambino', 'Neonato', 'Scarpe', 'Maglie', 'Pantaloni', 'Giacche', 'Accessori'];
 const CATEGORIE_PRODOTTO = [
   ...CATEGORIE,
@@ -22,8 +22,16 @@ const CATEGORIE_PRODOTTO = [
 const $ = id => document.getElementById(id);
 const euro = n => new Intl.NumberFormat('it-IT', {style:'currency', currency:'EUR'}).format(n);
 
-let prodotti = [], categoria = 'Tutti', foto = [], idModifica = null, aperto = null, db = null;
-let colori = [], coloreScelto = null, caricamenti = 0;
+let prodotti = [], categoria = 'Home', foto = [], idModifica = null, aperto = null, db = null;
+let colori = [], coloreScelto = null, tagliaScelta = null, caricamenti = 0;
+let categorieEspanse = false;
+
+const categorieDi = p => Array.isArray(p?.categoria)
+  ? p.categoria
+  : (p?.categoria ? [p.categoria] : []);
+const eAbbigliamento = p => categorieDi(p).some(c =>
+  c === 'Abbigliamento' || c.startsWith('Abbigliamento -'));
+const taglieDi = p => Array.isArray(p?.taglie) ? p.taglie : [];
 
 // Foto da mostrare: quelle del colore se ci sono, altrimenti quelle del prodotto
 const fotoDi = (p, c) => c?.foto.length ? c.foto : p.foto.length ? p.foto : p.colori?.find(x => x.foto.length)?.foto || [];
@@ -68,7 +76,11 @@ function elemento(tag, testo, classe) {
 }
 
 function disegnaCategorie() {
-  const elementi = ['Tutti', ...CATEGORIE].map(c => {
+  const categorieRimanenti = CATEGORIE.filter(c => c !== 'Best Finds');
+  const categorieVisibili = categorieEspanse
+    ? CATEGORIE
+    : ['Best Finds', ...categorieRimanenti.slice(0, 5)];
+  const elementi = ['Home', ...categorieVisibili].map(c => {
     const selezionata = c === 'Abbigliamento'
       ? categoria === c || categoria.startsWith('Abbigliamento -')
       : c === categoria;
@@ -80,6 +92,13 @@ function disegnaCategorie() {
     };
     return b;
   });
+  const espandi = elemento('button', categorieEspanse ? '▲ Meno' : '▼ Più');
+  espandi.setAttribute('aria-expanded', String(categorieEspanse));
+  espandi.onclick = () => {
+    categorieEspanse = !categorieEspanse;
+    disegnaCategorie();
+  };
+  elementi.push(espandi);
   $('categorie').replaceChildren(...elementi);
 
   const sottoNav = $('sottocategorie');
@@ -107,22 +126,106 @@ function disegnaCategorie() {
 
 function disegnaProdotti() {
   const testo = $('cerca').value.trim().toLowerCase();
-  const lista = prodotti.filter(p =>
-    (categoria === 'Tutti' ||
-      p.categoria === categoria ||
-      (categoria === 'Abbigliamento' && typeof p.categoria === 'string' && p.categoria.startsWith('Abbigliamento'))) &&
-    (p.titolo + ' ' + p.descrizione).toLowerCase().includes(testo));
+  if (categoria === 'Home' && !testo) {
+    disegnaHome();
+    return;
+  }
+  const lista = prodotti.filter(p => {
+    const categorie = categorieDi(p);
+    const categoriaCorretta = categoria === 'Home'
+      || categorie.includes(categoria)
+      || (categoria === 'Abbigliamento' && categorie.some(c => c.startsWith('Abbigliamento')));
+    return categoriaCorretta
+      && (p.titolo + ' ' + p.descrizione).toLowerCase().includes(testo);
+  });
 
-  $('griglia').replaceChildren(...lista.map(p => {
-    const scheda = elemento('button', '', 'scheda');
-    const img = elemento('img'); img.src = fotoDi(p)[0]; img.alt = p.titolo;
-    const info = elemento('div');
-    info.append(elemento('h3', p.titolo), elemento('p', p.descrizione), elemento('strong', euro(p.prezzo)));
-    scheda.append(img, info);
-    scheda.onclick = () => mostraDettaglio(p);
-    return scheda;
-  }));
+  $('homeNegozio').hidden = true;
+  $('griglia').hidden = false;
+  $('griglia').replaceChildren(...lista.map(creaSchedaProdotto));
   $('vuoto').hidden = lista.length > 0;
+}
+
+function creaSchedaProdotto(p) {
+  const scheda = elemento('button', '', 'scheda');
+  const img = elemento('img'); img.src = fotoDi(p)[0]; img.alt = p.titolo;
+  const info = elemento('div');
+  info.append(elemento('h3', p.titolo), elemento('p', p.descrizione), elemento('strong', euro(p.prezzo)));
+  scheda.append(img, info);
+  scheda.onclick = () => mostraDettaglio(p);
+  return scheda;
+}
+
+function disegnaHome() {
+  $('homeNegozio').hidden = false;
+  $('griglia').hidden = true;
+  $('vuoto').hidden = true;
+
+  const recenti = leggi('recenti', []);
+  const prodottiRecenti = recenti
+    .map(id => prodotti.find(p => String(p.id) === String(id)))
+    .filter(Boolean);
+  if (prodottiRecenti.length) {
+    $('prodottiRecenti').replaceChildren(...prodottiRecenti.map(creaSchedaProdotto));
+  } else {
+    $('prodottiRecenti').replaceChildren(elemento('p', 'I prodotti visualizzati di recente appariranno qui.', 'nota-home'));
+  }
+
+  const interessi = leggi('interessi', {});
+  const categorieOsservate = Object.entries(interessi)
+    .filter(([, conteggio]) => conteggio > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([c]) => c);
+
+  if (!categorieOsservate.length) {
+    $('prodottiConsigliati').replaceChildren(
+      elemento('p', 'Esplora i prodotti: inizieremo a suggerirti categorie simili.', 'nota-home')
+    );
+    return;
+  }
+
+  const consigliati = [...prodotti]
+    .map(p => {
+      const punteggio = categorieDi(p).reduce((totale, c) => {
+        const categorieDaValutare = c.startsWith('Abbigliamento')
+          ? [c, 'Abbigliamento']
+          : [c];
+        const migliorIndice = categorieDaValutare
+          .map(v => categorieOsservate.indexOf(v))
+          .filter(v => v >= 0)
+          .reduce((minimo, v) => Math.min(minimo, v), categorieOsservate.length);
+        if (migliorIndice < categorieOsservate.length) {
+          return totale + (categorieOsservate.length - migliorIndice);
+        }
+        return totale;
+      }, 0);
+      return {p, punteggio};
+    })
+    .filter(v => v.punteggio > 0)
+    .sort((a, b) => b.punteggio - a.punteggio)
+    .slice(0, 12)
+    .map(v => v.p);
+
+  if (consigliati.length) {
+    $('prodottiConsigliati').replaceChildren(...consigliati.map(creaSchedaProdotto));
+  } else {
+    $('prodottiConsigliati').replaceChildren(
+      elemento('p', 'Nessun prodotto disponibile nelle categorie osservate.', 'nota-home')
+    );
+  }
+}
+
+function registraVisualizzazione(p) {
+  const recenti = leggi('recenti', []).filter(id => String(id) !== String(p.id));
+  recenti.unshift(String(p.id));
+  scrivi('recenti', recenti.slice(0, 12));
+
+  const interessi = leggi('interessi', {});
+  categorieDi(p).forEach(c => {
+    interessi[c] = (interessi[c] || 0) + 1;
+    if (c.startsWith('Abbigliamento')) interessi.Abbigliamento = (interessi.Abbigliamento || 0) + 1;
+  });
+  scrivi('interessi', interessi);
 }
 
 /* ---------- Immagini ---------- */
@@ -236,37 +339,73 @@ function apriModulo(p) {
   idModifica = p ? p.id : null;
   foto = p ? [...p.foto] : [];
   colori = (p?.colori || []).map(c => ({...c, foto: [...c.foto]}));
+  $('fLinkOrigine').value = p?.linkOrigine || '';
   $('titoloModulo').textContent = p ? 'Modifica prodotto' : 'Nuovo prodotto';
   $('errore').textContent = '';
   if (p) {
     $('fTitolo').value = p.titolo;
     $('fDescrizione').value = p.descrizione;
     $('fPrezzo').value = p.prezzo;
-    $('fCategoria').value = p.categoria;
-  } else if (categoria !== 'Tutti') {
-    $('fCategoria').value = categoria;
+    [...$('listaCategorie').querySelectorAll('input')].forEach(casella =>
+      casella.checked = categorieDi(p).includes(casella.value));
+  } else if (categoria !== 'Home') {
+    [...$('listaCategorie').querySelectorAll('input')].forEach(casella =>
+      casella.checked = casella.value === categoria);
   }
+  aggiornaLimiteCategorie();
+  aggiornaCampoTaglie();
+  $('fTaglieDisponibili').value = p ? taglieDi(p).join(', ') : '';
   $('fotoProdotto').replaceChildren(selettoreFoto(foto));
   disegnaColori();
   $('modulo').showModal();
 }
 
+function aggiornaCampoTaglie() {
+  const selezionate = [...$('listaCategorie').querySelectorAll('input:checked')].map(casella => casella.value);
+  const abbigliamento = eAbbigliamento({categoria: selezionate});
+  $('fTaglie').hidden = !abbigliamento;
+  $('fTaglieDisponibili').required = abbigliamento;
+}
+
+function aggiornaLimiteCategorie() {
+  const caselle = [...$('listaCategorie').querySelectorAll('input')];
+  const selezionate = caselle.filter(casella => casella.checked).length;
+  caselle.forEach(casella => {
+    casella.disabled = selezionate >= 3 && !casella.checked;
+  });
+  $('errore').textContent = '';
+  aggiornaCampoTaglie();
+}
+
 $('form').onsubmit = async e => {
   e.preventDefault();
   if (caricamenti) { $('errore').textContent = 'Attendi il caricamento delle immagini e riprova.'; return; }
+  const categorie = [...$('listaCategorie').querySelectorAll('input:checked')].map(casella => casella.value);
+  if (!categorie.length) { $('errore').textContent = 'Seleziona almeno una categoria.'; return; }
+  if (categorie.length > 3) { $('errore').textContent = 'Puoi selezionare al massimo 3 categorie.'; return; }
   const nomi = colori.map(c => c.nome.trim().toLowerCase());
   if (nomi.some(n => !n)) { $('errore').textContent = 'Scrivi il nome di ogni colore.'; return; }
   if (new Set(nomi).size !== nomi.length) { $('errore').textContent = 'Due colori hanno lo stesso nome.'; return; }
   if (!foto.length && (!colori.length || colori.some(c => !c.foto.length))) {
     $('errore').textContent = 'Aggiungi le immagini del prodotto, oppure almeno una per ogni colore.'; return;
   }
+  const abbigliamento = eAbbigliamento({categoria: categorie});
+  const taglie = abbigliamento
+    ? [...new Set($('fTaglieDisponibili').value.split(',').map(t => t.trim()).filter(Boolean))]
+    : [];
+  if (abbigliamento && !taglie.length) {
+    $('errore').textContent = 'Inserisci almeno una taglia disponibile.';
+    return;
+  }
   const p = {
     id: idModifica ?? Date.now(),
     titolo: $('fTitolo').value.trim(),
     descrizione: $('fDescrizione').value.trim(),
     prezzo: Number($('fPrezzo').value),
-    categoria: $('fCategoria').value,
+    categoria: categorie,
     foto: [...foto],
+    linkOrigine: $('fLinkOrigine').value.trim(),
+    taglie,
     colori: colori.map(c => ({nome: c.nome.trim(), descrizione: c.descrizione.trim(), foto: [...c.foto]}))
   };
   const lista = [...prodotti];
@@ -281,10 +420,49 @@ $('form').onsubmit = async e => {
   avvisa('Salvato in products.json');
 };
 
+function disegnaInfoProdotti() {
+  $('listaInfoProdotti').replaceChildren(...prodotti.map(p => {
+    const riga = elemento('div', '', 'info-prodotto');
+    const img = elemento('img');
+    img.src = fotoDi(p)[0] || '';
+    img.alt = p.titolo;
+    img.onerror = () => img.hidden = true;
+
+    const dati = elemento('div', '', 'info-prodotto-dati');
+    dati.append(
+      elemento('b', p.titolo),
+      elemento('span', euro(p.prezzo)),
+      elemento('span', categorieDi(p).join(', ') || 'Nessuna categoria')
+    );
+
+    if (p.linkOrigine) {
+      const link = elemento('a', 'Apri link prodotto', 'primario');
+      link.href = p.linkOrigine;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      riga.append(img, dati, link);
+    } else {
+      riga.append(img, dati, elemento('button', 'Link non inserito'));
+      riga.lastElementChild.disabled = true;
+    }
+    return riga;
+  }));
+  if (!prodotti.length) {
+    $('listaInfoProdotti').replaceChildren(elemento('p', 'Nessun prodotto disponibile.', 'nota'));
+  }
+}
+
+$('visualizzaInfoProdotti').onclick = () => {
+  disegnaInfoProdotti();
+  $('infoProdottiModulo').showModal();
+};
+
 /* ---------- Dettaglio ---------- */
 function mostraDettaglio(p) {
   aperto = p;
+  registraVisualizzazione(p);
   coloreScelto = p.colori?.[0] || null;
+  tagliaScelta = taglieDi(p)[0] || null;
   $('dTitolo').textContent = p.titolo;
   $('dPrezzo').textContent = euro(p.prezzo);
   $('sceltaColori').hidden = !coloreScelto;
@@ -294,6 +472,11 @@ function mostraDettaglio(p) {
     b.onclick = () => { coloreScelto = c; mostraColore(); };
     return b;
   }));
+  const taglie = taglieDi(p);
+  $('sceltaTaglie').hidden = !taglie.length;
+  $('tagliaProdotto').replaceChildren(...taglie.map(t => new Option(t, t)));
+  $('tagliaProdotto').value = tagliaScelta || '';
+  $('tagliaProdotto').onchange = () => { tagliaScelta = $('tagliaProdotto').value; $('alCarrello').textContent = 'Aggiungi al carrello'; };
   $('elimina').textContent = 'Elimina';
   $('alCarrello').textContent = 'Aggiungi al carrello';
   $('dettaglio').showModal();
@@ -540,14 +723,26 @@ $('esci').onclick = () => {
   aggiornaTestata();
 };
 
-// Nel carrello ogni voce è "id" oppure "id|colore"
-const chiaveDi = (p, c) => c ? p.id + '|' + c.nome : String(p.id);
+// Nel carrello ogni voce contiene id, colore e, per l'abbigliamento, taglia.
+const chiaveDi = (p, c, t = null) => {
+  if (t && eAbbigliamento(p)) return p.id + '|' + (c?.nome || '') + '|' + t;
+  return c ? p.id + '|' + c.nome : String(p.id);
+};
 const nelCarrello = () => Object.entries(carrello).map(([chiave, quantita]) => {
   const p = prodotti.find(x => chiave.split('|')[0] === String(x.id));
   if (!p) return null;
+  if (eAbbigliamento(p)) {
+    const colori = [null, ...(p.colori || [])];
+    for (const colore of colori) {
+      for (const taglia of taglieDi(p)) {
+        if (chiaveDi(p, colore, taglia) === chiave) return {chiave, p, colore, taglia, quantita};
+      }
+    }
+    return null;
+  }
   const colore = p.colori?.find(c => chiaveDi(p, c) === chiave) || null;
   if (chiaveDi(p, colore) !== chiave || (p.colori?.length && !colore)) return null;
-  return {chiave, p, colore, quantita};
+  return {chiave, p, colore, taglia: null, quantita};
 }).filter(Boolean);
 function aggiornaTestata() {
   if (profilo) $('apriProfilo').textContent = profilo.nome[0].toUpperCase();
@@ -564,13 +759,17 @@ function cambia(id, quanto) {
 }
 function disegnaCarrello() {
   const lista = nelCarrello();
-  $('righe').replaceChildren(...lista.map(({chiave, p, colore, quantita}) => {
+  $('righe').replaceChildren(...lista.map(({chiave, p, colore, taglia, quantita}) => {
     const riga = elemento('div', '', 'riga'), img = elemento('img');
     img.src = fotoDi(p, colore)[0]; img.alt = '';
     const meno = elemento('button', '−'), piu = elemento('button', '+');
     meno.onclick = () => { cambia(chiave, -1); disegnaCarrello(); };
     piu.onclick = () => { cambia(chiave, 1); disegnaCarrello(); };
-    const nome = p.titolo + (colore ? ' (' + colore.nome + ')' : '');
+    const variante = [
+      colore ? colore.nome : null,
+      taglia ? 'Taglia ' + taglia : null
+    ].filter(Boolean).join(', ');
+    const nome = p.titolo + (variante ? ' (' + variante + ')' : '');
     riga.append(img, elemento('span', nome + ' · ' + euro(p.prezzo)), meno, elemento('b', quantita), piu);
     return riga;
   }));
@@ -580,7 +779,14 @@ function disegnaCarrello() {
 
 $('apriProfilo').onclick = () => apriAccesso();
 $('apriCarrello').onclick = () => conProfilo(() => { $('esito').textContent = ''; disegnaCarrello(); $('carrello').showModal(); });
-$('alCarrello').onclick = () => conProfilo(() => { cambia(chiaveDi(aperto, coloreScelto), 1); $('alCarrello').textContent = 'Aggiunto ✓'; });
+$('alCarrello').onclick = () => conProfilo(() => {
+  if (taglieDi(aperto).length && !tagliaScelta) {
+    avvisa('Seleziona una taglia prima di aggiungere al carrello.');
+    return;
+  }
+  cambia(chiaveDi(aperto, coloreScelto, tagliaScelta), 1);
+  $('alCarrello').textContent = 'Aggiunto ✓';
+});
 $('ordina').textContent = 'Paga con carta';
 $('ordina').onclick = () => conProfilo(async () => {
   if (!PAGAMENTI_URL) { $('esito').textContent = 'Pagamenti non ancora attivi.'; return; }
@@ -590,7 +796,7 @@ $('ordina').onclick = () => conProfilo(async () => {
     const risposta = await fetch(PAGAMENTI_URL, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({articoli: nelCarrello().map(v => ({id: v.p.id, colore: v.colore?.nome, quantita: v.quantita})), email: profilo.contatto})
+      body: JSON.stringify({articoli: nelCarrello().map(v => ({id: v.p.id, colore: v.colore?.nome, taglia: v.taglia, quantita: v.quantita})), email: profilo.contatto})
     });
     const dati = await risposta.json();
     if (!dati.url) throw new Error(dati.errore);
@@ -610,12 +816,18 @@ if (!profilo && !leggi('accessoVisto', false)) apriAccesso();
 $('nuovo').onclick = () => apriModulo();
 $('cerca').oninput = disegnaProdotti;
 document.querySelectorAll('[data-chiudi]').forEach(b => b.onclick = () => b.closest('dialog').close());
-$('fCategoria').replaceChildren(...CATEGORIE_PRODOTTO.map(c => {
+$('listaCategorie').replaceChildren(...CATEGORIE_PRODOTTO.map(c => {
   const sottocategoria = c.replace('Abbigliamento - ', '');
   const etichetta = c.startsWith('Abbigliamento - ')
     ? 'Abbigliamento — ' + (sottocategoria === 'Bambino' ? 'Bambini' : sottocategoria)
     : c;
-  return new Option(etichetta, c);
+  const opzione = elemento('label', '', 'categoria-opzione');
+  const casella = elemento('input');
+  casella.type = 'checkbox';
+  casella.value = c;
+  casella.onchange = () => { aggiornaLimiteCategorie(); };
+  opzione.append(casella, document.createTextNode(etichetta));
+  return opzione;
 }));
 disegnaCategorie();
 disegnaProdotti();
