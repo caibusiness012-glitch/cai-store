@@ -183,7 +183,7 @@ nav button.attiva{background:var(--accento);border-color:var(--accento);color:va
 .etichetta{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:#ffd166;color:#2b1d00;padding:4px 10px;border-radius:20px}
 #scopri{margin-top:18px;background:#fff;color:#2a1d6b;border:0;border-radius:30px;font-weight:700;padding:12px 22px}
 .vetrina-foto{display:flex;flex-shrink:0;padding-right:10px}
-.vetrina-foto img{width:150px;height:190px;object-fit:contain;background:#fff;border-radius:16px;padding:6px;margin-left:-24px;transform:rotate(-6deg);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.vetrina-foto img{width:150px;height:190px;object-fit:contain;background:#fff;border-radius:16px;padding:6px;margin-left:-24px;transform:rotate(-6deg);box-shadow:0 2px 5px rgba(26,14,55,.16),0 12px 24px rgba(26,14,55,.28),0 28px 44px rgba(12,6,32,.28),inset 0 1px 0 rgba(255,255,255,.9)}
 .vetrina-foto img:nth-child(2){transform:rotate(3deg) translateY(-10px)}
 .vetrina-foto img:nth-child(3){transform:rotate(9deg)}
 
