@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cai Corporation: negozio online di moda, casa, elettronica e sport</title>
+  <meta name="description" content="Cai Corporation è un negozio online con moda, accessori, articoli per la casa, elettronica e sport.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cai Corporation">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="shortcut icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/app-icon-180.png">
+<link rel="stylesheet" href="style.css?v=20261232">
+</head>
+<body>
+
+<header>
+  <div class="logo" role="img" aria-label="Cai Corporation"></div>
+  <input id="cerca" type="search" placeholder="Cerca prodotti…" aria-label="Cerca prodotti">
+  <button class="primario" id="nuovo">+ Aggiungi prodotto</button>
+  <button class="primario owner-only" id="visualizzaInfoProdotti" type="button">Visualizza info prodotti</button>
+  <button class="icona" id="apriCarrello" aria-label="Carrello" title="Carrello">
+    <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="conta" hidden></span>
+  </button>
+  <button class="icona" id="apriProfilo" aria-label="Profilo" title="Profilo"></button>
+</header>
+
+<nav id="categorie"></nav>
+<nav id="sottocategorie" aria-label="Categorie abbigliamento" hidden></nav>
+
+<main>
+  <section id="homeNegozio" hidden>
+    <div class="vetrina">
+      <div class="vetrina-testo">
+        <span class="etichetta">Cai Corporation</span>
+        <h1>Trova qualcosa che ti piace</h1>
+        <p>Moda, elettronica, casa e sport in un unico negozio.</p>
+        <button type="button" id="scopri">Scopri i Best Finds →</button>
+      </div>
+      <div class="vetrina-foto" id="vetrinaFoto" aria-hidden="true"></div>
+    </div>
+    <div class="cerchi" id="cerchiCategorie"></div>
+    <div class="riquadro-home">
+      <h2>Continua ad acquistare</h2>
+      <div class="prodotti-home" id="prodottiRecenti"></div>
+    </div>
+    <div class="riquadro-home">
+      <h2>Per te</h2>
+      <div class="prodotti-home" id="prodottiConsigliati"></div>
+    </div>
+    <h2 class="titolo-sezione">Tutti i prodotti</h2>
+    <div class="griglia" id="tuttiProdotti"></div>
+  </section>
+  <div class="griglia" id="griglia"></div>
+  <p id="vuoto">Nessun prodotto qui per ora.</p>
+</main>
+
+<footer>
+  <b>Cai Corporation</b>
+  <p>Pagamenti tramite Stripe · Sito in fase di prova: gli ordini non vengono spediti.</p>
+</footer>
+
+<!-- Modulo aggiungi / modifica -->
+<dialog id="modulo">
+  <form id="form">
+    <h2 id="titoloModulo">Nuovo prodotto</h2>
+    <div id="fotoProdotto"></div>
+    <label>Titolo <input id="fTitolo" required maxlength="80"></label>
+    <label>Descrizione <textarea id="fDescrizione" rows="4" required></textarea></label>
+    <label>Prezzo (€) <input id="fPrezzo" type="number" min="0" step="0.01" required></label>
+    <fieldset id="fCategorie">
+      <legend>Categorie (massimo 3 categorie principali, sottocategorie illimitate)</legend>
+      <div id="listaCategorie"></div>
+    </fieldset>
+    <fieldset id="fTaglie" hidden>
+      <legend>Taglie disponibili</legend>
+      <label>Taglie separate da virgola
+        <input id="fTaglieDisponibili" placeholder="es. XS, S, M, L, XL">
+      </label>
+    </fieldset>
+    <fieldset id="fColori">
+      <legend>Colori (facoltativo)</legend>
+      <div id="listaColori"></div>
+      <button type="button" id="aggiungiColore">+ Aggiungi colore</button>
+    </fieldset>
+    <label>Link del prodotto originale
+      <input id="fLinkOrigine" type="url" placeholder="https://…">
+    </label>
+    <p id="errore"></p>
+    <div class="azioni">
+      <button type="button" data-chiudi>Annulla</button>
+      <button class="primario" id="salva">Salva</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Informazioni prodotti per lo sviluppatore -->
+<dialog id="infoProdottiModulo">
+  <h2>Info prodotti</h2>
+  <div id="listaInfoProdotti" class="lista-info-prodotti"></div>
+  <div class="azioni">
+    <button type="button" data-chiudi>Chiudi</button>
+  </div>
+</dialog>
+
+<!-- Dettaglio prodotto -->
+<dialog id="dettaglio">
+  <div class="testata-dettaglio">
+    <button id="condividi" type="button">Condividi</button>
+    <button class="icona chiudiX" data-chiudi aria-label="Chiudi">×</button>
+  </div>
+  <div class="contenuto-dettaglio">
+    <div class="media-dettaglio">
+      <div id="carosello"></div>
+      <p id="contaFoto"></p>
+      <div class="miniature" id="galleria"></div>
+    </div>
+    <div class="info-dettaglio">
+      <h2 id="dTitolo"></h2>
+      <strong id="dPrezzo"></strong>
+      <div id="sceltaColori" hidden>
+        <p>Colore: <b id="nomeColore"></b></p>
+        <div id="bottoniColore"></div>
+      </div>
+      <div id="sceltaTaglie" hidden>
+        <label>Taglia
+          <select id="tagliaProdotto"></select>
+        </label>
+      </div>
+      <p id="dDescrizione"></p>
+      <div class="azioni" id="azioniProdotto">
+        <button id="elimina">Elimina</button>
+        <button id="modifica">Modifica</button>
+        <button class="primario" id="alCarrello">Aggiungi al carrello</button>
+        <button data-chiudi>Chiudi</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Accesso / profilo -->
+<dialog id="accesso">
+  <div id="scelta">
+    <h2>Accedi o registrati</h2>
+    <p class="nota">Serve un profilo per aggiungere al carrello e ordinare. </p>
+    <div class="scelte">
+      <button data-metodo="Google" class="accesso">
+        <img src="https://img.icons8.com/?size=100&amp;id=17949&amp;format=png&amp;color=000000" alt="" width="20" height="20" style="object-fit:contain" onerror="this.hidden=true">
+        Continua con Google
+      </button>
+      <div class="oppure">O</div>
+      <button data-metodo="Email" class="accesso">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        Continua con email
+      </button>
+      <button data-chiudi>Non ora</button>
+    </div>
+  </div>
+  <form id="formAccesso" hidden>
+    <h2 id="titoloAccesso"></h2>
+    <label>Nome <input id="aNome" required maxlength="40"></label>
+    <label id="etichettaContatto" hidden><span></span> <input id="aContatto"></label>
+    <label id="etichettaPassword" hidden>Password (almeno 6 caratteri) <input id="aPassword" type="password" minlength="6"></label>
+    <p id="erroreAccesso" class="nota" role="alert"></p>
+    <div id="extraEmail" class="azioni" hidden>
+      <button type="button" id="cambiaModo"></button>
+      <button type="button" id="recupera">Password dimenticata?</button>
+    </div>
+    <div class="azioni">
+      <button type="button" id="indietro">Indietro</button>
+      <button class="primario" id="inviaAccesso">Crea profilo</button>
+    </div>
+  </form>
+  <div id="profiloAttivo" hidden>
+    <h2 id="pNome"></h2>
+    <p class="nota" id="pInfo"></p>
+    <p class="nota">Su iPhone aggiungi il negozio alla schermata Home per ricevere notifiche.</p>
+    <div class="azioni">
+      <button type="button" class="primario" id="apriOrdini">I miei ordini</button>
+      <button type="button" id="provaNotifica">Invia notifica di prova</button>
+      <button id="esci">Esci</button>
+      <button class="primario" data-chiudi>Chiudi</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Carrello -->
+<dialog id="carrello">
+  <h2>Carrello</h2>
+  <div id="righe"></div>
+  <strong id="totale"></strong>
+  <p class="nota" id="esito"></p>
+  <div class="azioni">
+    <button data-chiudi>Chiudi</button>
+    <button class="primario" id="ordina">Ordina</button>
+  </div>
+</dialog>
+
+<!-- I miei ordini -->
+<dialog id="ordini">
+  <div class="schermata">
+    <div class="barra-schermata">
+      <h2>I miei ordini</h2>
+      <button type="button" class="chiudi-schermata" data-chiudi aria-label="Chiudi">× Chiudi</button>
+    </div>
+    <div class="corpo-schermata">
+      <p class="nota" id="notaOrdini"></p>
+      <button type="button" id="confermaEmail" hidden>Inviami l'email di conferma</button>
+      <div id="listaOrdini"></div>
+    </div>
+  </div>
+</dialog>
+
+<div id="avviso" role="status" hidden></div>
+
+<script src="app.js?v=20261231"></script>
+</body>
+</html>
