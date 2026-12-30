@@ -217,6 +217,100 @@ footer b{display:block;color:#fff;font-size:1rem;margin-bottom:6px}
   #categorie button,#sottocategorie button{flex:0 0 auto}
 }
 
+/* ---------- Vetrina e-commerce ---------- */
+header{gap:14px;padding:12px clamp(16px,4vw,56px);box-shadow:0 4px 18px rgba(28,22,80,.12)}
+header #cerca{height:44px;max-width:460px;border-radius:24px;padding-inline:18px}
+header .icona{width:44px;height:44px}
+#categorie{gap:10px;padding:14px 20px}
+#categorie button{padding:9px 16px;border-color:transparent;background:transparent;color:var(--grigio);font-weight:600;transition:background .18s,color .18s}
+#categorie button:hover{background:var(--sfondo);color:var(--testo)}
+#categorie button.attiva{background:var(--accento);color:var(--suaccento)}
+
+main{max-width:1600px;margin:0 auto;padding:0 clamp(16px,4vw,56px) 48px}
+.vetrina{position:relative;min-height:290px;margin:28px 0 34px;padding:clamp(28px,5vw,58px);border-radius:26px;
+  background:linear-gradient(120deg,#3b2a8c 0%,#a4308a 55%,#e8364f 100%);box-shadow:0 18px 44px rgba(49,31,112,.18)}
+.vetrina::after{content:"";position:absolute;inset:auto 0 0 34%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent)}
+.vetrina-testo{position:relative;z-index:1;max-width:560px}
+.vetrina h1{max-width:520px;font-size:clamp(2rem,4.4vw,3.5rem);letter-spacing:-.045em}
+.vetrina p{max-width:430px;font-size:1.04rem;line-height:1.65}
+.etichetta{display:inline-flex;padding:7px 13px;background:#ffd166;color:#2b1d00;letter-spacing:.12em}
+#scopri{padding:13px 22px;box-shadow:0 6px 18px rgba(20,12,65,.2);transition:transform .18s,box-shadow .18s}
+#scopri:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,12,65,.3)}
+.vetrina-foto{padding-right:clamp(12px,4vw,46px)}
+.vetrina-foto img{width:clamp(112px,12vw,164px);height:clamp(150px,17vw,210px);border-radius:18px}
+
+.sezione-categorie{padding:4px 0 10px}
+.intestazione-sezione{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:0 0 14px}
+.intestazione-sezione h2{font-size:clamp(1.25rem,2vw,1.65rem);letter-spacing:-.025em}
+.intestazione-sezione>p{max-width:360px;color:var(--grigio);font-size:.92rem;text-align:right}
+.soprattitolo{display:block;margin-bottom:5px;color:var(--accento);font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.cerchi{justify-content:flex-start;gap:clamp(14px,2.4vw,30px);padding:6px 2px 16px}
+.cerchi button{width:104px;gap:9px;color:var(--testo);transition:transform .18s}
+.cerchi button:hover{transform:translateY(-3px)}
+.cerchi img{width:88px;height:88px;padding:7px}
+
+.riquadro-home{margin:22px 0;padding:20px 22px;border-radius:18px;box-shadow:0 5px 20px rgba(30,22,70,.04)}
+.riquadro-home h2{font-size:1.2rem}
+.riquadro-home h2::after{height:3px}
+.prodotti-home{grid-auto-columns:minmax(180px,230px);gap:14px}
+.sezione-catalogo{margin-top:32px}
+.intestazione-catalogo{margin-bottom:18px}
+.titolo-sezione{margin:0;font-size:clamp(1.35rem,2vw,1.7rem);letter-spacing:-.025em}
+.titolo-sezione::after{height:3px}
+.griglia{grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:18px}
+.scheda{border-radius:16px;box-shadow:0 3px 14px rgba(30,22,70,.045)}
+.scheda img{aspect-ratio:1 / 1.05;padding:10px}
+.scheda div{padding:14px}
+.scheda h3{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:2.7em;line-height:1.35}
+.scheda p{display:-webkit-box;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.45;min-height:2.6em}
+.scheda strong{margin-top:10px;font-size:1.15rem}
+.scheda.best::after{top:12px;left:12px;padding:5px 10px;box-shadow:0 2px 8px rgba(43,29,0,.12)}
+footer{margin-top:20px}
+
+@media (min-width:1100px){
+  #tuttiProdotti{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:1480px){
+  #tuttiProdotti{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  header{gap:7px;padding:10px 12px}
+  header .logo{width:82px;height:36px}
+  header .icona{width:38px;height:38px}
+  header #cerca{height:42px}
+  #categorie{justify-content:flex-start;padding:10px 12px}
+  main{padding:0 0 90px}
+  .vetrina{min-height:0;margin:14px 12px 24px;padding:26px 22px;border-radius:20px}
+  .vetrina h1{font-size:clamp(1.9rem,8vw,2.5rem)}
+  .vetrina p{font-size:.95rem}
+  .intestazione-sezione{align-items:flex-start;flex-direction:column;gap:5px;padding:0 12px}
+  .intestazione-sezione>p{text-align:left;font-size:.85rem}
+  .cerchi{padding:6px 12px 14px;gap:10px}
+  .cerchi button{width:84px;font-size:.76rem}
+  .cerchi img{width:70px;height:70px}
+  .riquadro-home{margin:14px 12px;padding:15px;border-radius:16px}
+  .sezione-catalogo{margin-top:24px}
+  .intestazione-catalogo{margin-bottom:12px}
+  #tuttiProdotti,.griglia:not(#tuttiProdotti){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px}
+  .griglia .scheda{display:flex;flex-direction:column;align-items:stretch;border:1px solid var(--bordo);border-radius:13px;overflow:hidden}
+  .griglia .scheda img{width:100%;max-width:none;height:auto;aspect-ratio:1 / 1;align-self:stretch;margin:0;padding:8px;border-radius:0}
+  .griglia .scheda div{flex:1;padding:10px}
+  .griglia .scheda h3{min-height:2.5em;font-size:.88rem}
+  .griglia .scheda p{font-size:.78rem;min-height:2.25em}
+  .griglia .scheda strong{font-size:1rem;margin-top:8px}
+  .prodotti-home{grid-auto-columns:140px;padding-inline:1px}
+  .prodotti-home .scheda{display:block;border:1px solid var(--bordo);border-radius:12px}
+  .prodotti-home .scheda img{width:100%;max-width:none;height:auto;aspect-ratio:1 / 1;margin:0;padding:6px;border-radius:11px 11px 0 0}
+  .prodotti-home .scheda div{padding:8px}
+  .prodotti-home .scheda h3{font-size:.82rem}
+  .prodotti-home .scheda p{display:none}
+  .prodotti-home .scheda strong{font-size:.9rem}
+  .scheda:hover{transform:none;box-shadow:0 3px 14px rgba(30,22,70,.045)}
+}
+@media (prefers-reduced-motion:reduce){
+  #scopri,.cerchi button,#categorie button{transition:none}
+}
+
 /* I miei ordini */
 #ordini{position:fixed;inset:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:var(--sfondo);color:var(--testo);overflow-y:auto}
 .schermata{min-height:100%}
