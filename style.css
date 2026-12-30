@@ -114,19 +114,8 @@ body:not(.owner) .owner-only{display:none}
 #fColori legend{font-size:.9rem;font-weight:600;padding:0 6px}
 #fTaglie{border:1px solid var(--bordo);border-radius:8px;padding:12px;margin-bottom:12px}
 #fTaglie legend{font-size:.9rem;font-weight:600;padding:0 6px}
-#aggiungi-taglia,.aggiungi-taglia{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.5fr) 44px;align-items:end;gap:8px}
-.aggiungi-taglia label{margin:0}
-.aggiungi-taglia button{height:42px;width:44px;padding:0;font-size:1.4rem}
-#listaTagliePrezzi{display:grid;gap:8px;margin-top:10px}
-.riga-variante-taglia{display:grid;grid-template-columns:minmax(0,1fr) 120px 42px;gap:8px}
-.riga-variante-taglia input{width:100%;padding:9px;border:1px solid var(--bordo);border-radius:8px;background:var(--sfondo)}
-.riga-variante-taglia button{width:42px;padding:0}
 #sceltaTaglie{margin:12px 0}
-#listaTagliePrezziProdotto{display:grid;gap:8px}
-.riga-taglia-prodotto{display:grid;grid-template-columns:minmax(100px,1fr) auto 44px;align-items:center;gap:8px;padding:8px;border:1px solid var(--bordo);border-radius:10px}
-.riga-taglia-prodotto.selezionata{border-color:var(--testo);box-shadow:0 0 0 1px var(--testo)}
-.riga-taglia-prodotto .taglia-prodotto{text-align:left}
-.aggiungi-taglia-prodotto{width:44px;height:44px;padding:0;font-size:1.3rem;border-radius:50%}
+#sceltaTaglie label{max-width:240px}
 .colore{border-bottom:1px solid var(--bordo);padding-bottom:12px;margin-bottom:12px}
 #sceltaColori{margin:12px 0}
 #bottoniColore{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
@@ -136,7 +125,6 @@ body:not(.owner) .owner-only{display:none}
 @media (max-width:640px){
   header{padding:10px 12px;gap:8px}
   #listaCategorie{grid-template-columns:1fr}
-  .aggiungi-taglia{grid-template-columns:minmax(0,1fr) 110px 44px}
   #cerca{order:5;flex:1 0 100%;max-width:none;font-size:16px}
   #nuovo{position:fixed;right:16px;bottom:16px;border-radius:30px;padding:14px 20px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
   nav{padding:10px 12px;gap:6px}
@@ -242,3 +230,22 @@ footer b{display:block;color:#fff;font-size:1rem;margin-bottom:6px}
 .passi{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;margin:14px 0;text-align:center;font-size:.72rem;color:var(--grigio)}
 .passi li{border-top:5px solid var(--bordo);padding-top:6px}
 .passi li.fatto{border-color:var(--accento);color:var(--testo);font-weight:700}
+
+/* Tema scelto a mano */
+:root[data-tema=chiaro]{--sfondo:#f5f4fb;--carta:#fff;--testo:#17152b;--grigio:#67647a;--bordo:#e6e3f1;--accento:#e8364f;--suaccento:#fff;--prezzo:#d62c45;color-scheme:light}
+:root[data-tema=scuro]{--sfondo:#100f1a;--carta:#1a1928;--testo:#f0eefb;--grigio:#a7a3bd;--bordo:#302e45;--accento:#ff5c72;--suaccento:#17070b;--prezzo:#ff7688;color-scheme:dark}
+
+/* Area account */
+#account{position:fixed;inset:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:var(--sfondo);color:var(--testo);overflow-y:auto}
+#account section{display:grid;gap:14px}
+#account form,#account label{display:grid;gap:8px}
+.voci{display:grid;gap:10px}
+.voci button,.voci a{text-align:left;padding:15px 18px;border:1px solid var(--bordo);border-radius:14px;background:var(--carta);color:var(--testo);text-decoration:none;font-weight:600}
+.pericolo{color:#d62c45!important}
+#account a,.accetto a,#accesso a{color:var(--accento)}
+#account .voci a{color:var(--testo)}
+.accetto{display:flex;gap:8px;align-items:flex-start;font-size:.85rem;margin:10px 0}
+.accetto input{width:auto;margin-top:3px}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;margin-top:14px}
+footer a{color:#d9d6f5}
+#recessoPiede{margin-top:16px;background:#fff;color:#1c1650;border:0;border-radius:24px;padding:10px 18px;font-weight:700}

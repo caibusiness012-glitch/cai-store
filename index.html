@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="shortcut icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/app-icon-180.png">
-<link rel="stylesheet" href="style.css?v=20261232">
+<link rel="stylesheet" href="style.css?v=20261234">
 </head>
 <body>
 
@@ -62,6 +62,17 @@
 <footer>
   <b>Cai Corporation</b>
   <p>Pagamenti tramite Stripe · Sito in fase di prova: gli ordini non vengono spediti.</p>
+  <nav>
+    <a href="legale.html#venditore">Contatti</a>
+    <a href="legale.html#privacy">Privacy</a>
+    <a href="legale.html#cookie">Cookie</a>
+    <a href="legale.html#termini">Condizioni di vendita</a>
+    <a href="legale.html#spedizioni">Spedizioni</a>
+    <a href="legale.html#recesso">Resi</a>
+    <a href="legale.html#garanzia">Garanzia legale</a>
+    <a href="legale.html#licenze">Licenze</a>
+  </nav>
+  <button type="button" id="recessoPiede">Recedi dal contratto qui</button>
 </footer>
 
 <!-- Modulo aggiungi / modifica -->
@@ -78,16 +89,9 @@
     </fieldset>
     <fieldset id="fTaglie" hidden>
       <legend>Taglie disponibili</legend>
-      <div class="aggiungi-taglia">
-        <label>Taglia o misura
-          <input id="fNuovaTaglia" placeholder="es. M oppure 42">
-        </label>
-        <label>Prezzo (€)
-          <input id="fNuovoPrezzoTaglia" type="number" min="0" step="0.01" placeholder="Stesso prezzo">
-        </label>
-        <button type="button" id="fAggiungiTaglia">+</button>
-      </div>
-      <div id="listaTagliePrezzi"></div>
+      <label>Taglie separate da virgola
+        <input id="fTaglieDisponibili" placeholder="es. XS, S, M, L, XL">
+      </label>
     </fieldset>
     <fieldset id="fColori">
       <legend>Colori (facoltativo)</legend>
@@ -117,7 +121,8 @@
 <!-- Dettaglio prodotto -->
 <dialog id="dettaglio">
   <div class="testata-dettaglio">
-    <button id="condividi" type="button">Condividi</button>
+    <button id="preferito" type="button" aria-pressed="false">♡ Preferiti</button>
+      <button id="condividi" type="button">Condividi</button>
     <button class="icona chiudiX" data-chiudi aria-label="Chiudi">×</button>
   </div>
   <div class="contenuto-dettaglio">
@@ -134,8 +139,9 @@
         <div id="bottoniColore"></div>
       </div>
       <div id="sceltaTaglie" hidden>
-        <p>Taglia o misura</p>
-        <div id="listaTagliePrezziProdotto"></div>
+        <label>Taglia
+          <select id="tagliaProdotto"></select>
+        </label>
       </div>
       <p id="dDescrizione"></p>
       <div class="azioni" id="azioniProdotto">
@@ -181,17 +187,7 @@
       <button class="primario" id="inviaAccesso">Crea profilo</button>
     </div>
   </form>
-  <div id="profiloAttivo" hidden>
-    <h2 id="pNome"></h2>
-    <p class="nota" id="pInfo"></p>
-    <p class="nota">Su iPhone aggiungi il negozio alla schermata Home per ricevere notifiche.</p>
-    <div class="azioni">
-      <button type="button" class="primario" id="apriOrdini">I miei ordini</button>
-      <button type="button" id="provaNotifica">Invia notifica di prova</button>
-      <button id="esci">Esci</button>
-      <button class="primario" data-chiudi>Chiudi</button>
-    </div>
-  </div>
+  <p class="nota">Continuando accetti i <a href="legale.html#termini" target="_blank">Termini</a> e dichiari di aver letto l'<a href="legale.html#privacy" target="_blank">Informativa privacy</a>.</p>
 </dialog>
 
 <!-- Carrello -->
@@ -199,6 +195,7 @@
   <h2>Carrello</h2>
   <div id="righe"></div>
   <strong id="totale"></strong>
+  <label class="accetto" id="rigaAccetto"><input type="checkbox" id="accettoTermini"> <span>Ho letto e accetto le <a href="legale.html#termini" target="_blank">Condizioni di vendita</a> e ho visto l'<a href="legale.html#privacy" target="_blank">Informativa privacy</a>.</span></label>
   <p class="nota" id="esito"></p>
   <div class="azioni">
     <button data-chiudi>Chiudi</button>
@@ -221,8 +218,96 @@
   </div>
 </dialog>
 
+<!-- Area account -->
+<dialog id="account">
+  <div class="schermata">
+    <div class="barra-schermata">
+      <button type="button" class="chiudi-schermata" id="indietroAccount" aria-label="Indietro">‹</button>
+      <h2 id="titoloAccount">Il mio account</h2>
+      <button type="button" class="chiudi-schermata" data-chiudi>× Chiudi</button>
+    </div>
+    <div class="corpo-schermata">
+
+      <section data-pagina="menu">
+        <h3 id="pNome"></h3>
+        <p class="nota" id="pInfo"></p>
+        <div class="voci">
+          <button type="button" id="apriOrdini">📦 I miei ordini</button>
+          <button type="button" data-vai="preferiti">❤️ Preferiti</button>
+          <button type="button" data-vai="impostazioni">⚙️ Impostazioni</button>
+          <button type="button" data-vai="gestione">👤 Gestione account</button>
+          <button type="button" data-vai="recesso">↩️ Recedi dal contratto qui</button>
+          <button type="button" data-vai="documenti">📄 Privacy, condizioni e licenze</button>
+          <button type="button" id="esci">🚪 Esci</button>
+        </div>
+      </section>
+
+      <section data-pagina="preferiti">
+        <p class="nota" id="notaPreferiti"></p>
+        <div class="griglia" id="listaPreferiti"></div>
+      </section>
+
+      <section data-pagina="impostazioni">
+        <label>Tema
+          <select id="sceltaTema">
+            <option value="">Automatico</option>
+            <option value="chiaro">Chiaro</option>
+            <option value="scuro">Scuro</option>
+          </select>
+        </label>
+        <p class="nota">Su iPhone aggiungi il negozio alla schermata Home per ricevere notifiche.</p>
+        <div class="voci">
+          <button type="button" id="provaNotifica">Invia notifica di prova</button>
+          <button type="button" id="cancellaCronologia">Cancella la cronologia dei prodotti visti</button>
+        </div>
+      </section>
+
+      <section data-pagina="gestione">
+        <form id="formNome">
+          <label>Nome <input id="nuovoNome" required maxlength="40"></label>
+          <button class="primario">Salva nome</button>
+        </form>
+        <div class="voci">
+          <button type="button" id="cambiaPassword">Cambia password</button>
+          <button type="button" id="eliminaAccount" class="pericolo">Elimina account</button>
+        </div>
+        <p class="nota" id="esitoGestione" role="status"></p>
+      </section>
+
+      <section data-pagina="recesso">
+        <p>Hai <b>14 giorni</b> dalla consegna per recedere, senza dare spiegazioni. <a href="legale.html#recesso" target="_blank">Come funziona</a></p>
+        <form id="formRecesso">
+          <label>Nome e cognome <input id="rNome" required maxlength="80" autocomplete="name"></label>
+          <label>Numero ordine (8 caratteri, lo trovi in "I miei ordini") <input id="rOrdine" required maxlength="8" minlength="8"></label>
+          <label>Email usata per l'ordine <input id="rEmail" type="email" required autocomplete="email"></label>
+          <button class="primario" id="continuaRecesso">Continua</button>
+          <div id="confermaRecessoBox" hidden>
+            <p>Confermi di voler recedere dal contratto per questo ordine?</p>
+            <button type="button" class="primario" id="confermaRecesso">Conferma recesso</button>
+          </div>
+        </form>
+        <p id="esitoRecesso" role="status"></p>
+        <a id="ricevutaRecesso" download="ricevuta-recesso.txt" hidden>Scarica la ricevuta</a>
+      </section>
+
+      <section data-pagina="documenti">
+        <div class="voci">
+          <a href="legale.html#venditore" target="_blank">Chi siamo e contatti</a>
+          <a href="legale.html#privacy" target="_blank">Informativa privacy</a>
+          <a href="legale.html#cookie" target="_blank">Cookie e memoria del dispositivo</a>
+          <a href="legale.html#termini" target="_blank">Condizioni di vendita</a>
+          <a href="legale.html#spedizioni" target="_blank">Spedizioni</a>
+          <a href="legale.html#recesso" target="_blank">Recesso e resi</a>
+          <a href="legale.html#garanzia" target="_blank">Garanzia legale</a>
+          <a href="legale.html#licenze" target="_blank">Licenze e crediti</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
 <div id="avviso" role="status" hidden></div>
 
-<script src="app.js?v=20261233"></script>
+<script src="app.js?v=20261234"></script>
 </body>
 </html>
