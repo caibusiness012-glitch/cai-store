@@ -1,23 +1,6 @@
 {
-  "aggiornato": 1798641335145,
+  "aggiornato": 1798655545102,
   "prodotti": [
-    {
-      "id": 1798641335111,
-      "titolo": "ONEMILLION",
-      "descrizione": "on",
-      "prezzo": 10000000.47,
-      "categoria": [
-        "Casa"
-      ],
-      "foto": [
-        "images/f19de0f308c24f41.jpg"
-      ],
-      "linkOrigine": "",
-      "taglie": [],
-      "variantiTaglie": [],
-      "prezziTaglie": {},
-      "colori": []
-    },
     {
       "id": 1798638700359,
       "titolo": "Tappeto Alien Drip – Streetwear Edition",
