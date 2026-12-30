@@ -25,6 +25,7 @@ const euro = n => new Intl.NumberFormat('it-IT', {style:'currency', currency:'EU
 let prodotti = [], categoria = 'Home', foto = [], idModifica = null, aperto = null, db = null;
 let colori = [], coloreScelto = null, tagliaScelta = null, caricamenti = 0;
 let categorieEspanse = false;
+let variantiTaglie = [];
 
 const categorieDi = p => Array.isArray(p?.categoria)
   ? p.categoria
@@ -32,6 +33,24 @@ const categorieDi = p => Array.isArray(p?.categoria)
 const eAbbigliamento = p => categorieDi(p).some(c =>
   c === 'Abbigliamento' || c.startsWith('Abbigliamento -'));
 const taglieDi = p => Array.isArray(p?.taglie) ? p.taglie : [];
+const prezzoTaglia = (p, taglia) => {
+  if (taglia) {
+    if (Array.isArray(p?.variantiTaglie)) {
+      const variante = p.variantiTaglie.find(v => v.nome === taglia);
+      if (variante && Number.isFinite(Number(variante.prezzo))) return Number(variante.prezzo);
+    }
+    if (p?.prezziTaglie && Number.isFinite(Number(p.prezziTaglie[taglia]))) {
+      return Number(p.prezziTaglie[taglia]);
+    }
+  }
+  return Number(p?.prezzo) || 0;
+};
+const prezziTaglieDi = p => taglieDi(p).map(t => prezzoTaglia(p, t));
+const prezzoScheda = p => {
+  const prezzi = prezziTaglieDi(p);
+  if (!prezzi.length) return Number(p?.prezzo) || 0;
+  return Math.min(...prezzi);
+};
 
 // Foto da mostrare: quelle del colore se ci sono, altrimenti quelle del prodotto
 const fotoDi = (p, c) => c?.foto.length ? c.foto : p.foto.length ? p.foto : p.colori?.find(x => x.foto.length)?.foto || [];
@@ -176,7 +195,7 @@ function creaSchedaProdotto(p) {
   const scheda = elemento('button', '', categorieDi(p).includes('Best Finds') ? 'scheda best' : 'scheda');
   const img = elemento('img'); img.src = fotoDi(p)[0]; img.alt = p.titolo;
   const info = elemento('div');
-  info.append(elemento('h3', p.titolo), elemento('p', p.descrizione), elemento('strong', euro(p.prezzo)));
+  info.append(elemento('h3', p.titolo), elemento('p', p.descrizione), elemento('strong', euro(prezzoScheda(p))));
   scheda.append(img, info);
   scheda.onclick = () => mostraDettaglio(p);
   return scheda;
@@ -361,6 +380,57 @@ function disegnaColori() {
 $('aggiungiColore').onclick = () => { colori.push({nome: '', descrizione: '', foto: []}); disegnaColori(); };
 
 /* ---------- Aggiungi / modifica ---------- */
+function disegnaVariantiTaglie() {
+  $('listaTagliePrezzi').replaceChildren(...variantiTaglie.map((variante, i) => {
+    const riga = elemento('div', '', 'riga-variante-taglia');
+    const nome = elemento('input');
+    nome.value = variante.nome;
+    nome.placeholder = 'Taglia';
+    nome.oninput = () => variantiTaglie[i].nome = nome.value;
+    const prezzo = elemento('input');
+    prezzo.type = 'number';
+    prezzo.min = '0';
+    prezzo.step = '0.01';
+    prezzo.value = variante.prezzo;
+    prezzo.placeholder = 'Prezzo';
+    prezzo.oninput = () => variantiTaglie[i].prezzo = prezzo.value;
+    const togli = elemento('button', '×');
+    togli.type = 'button';
+    togli.setAttribute('aria-label', 'Rimuovi taglia');
+    togli.onclick = () => {
+      variantiTaglie.splice(i, 1);
+      disegnaVariantiTaglie();
+    };
+    riga.append(nome, prezzo, togli);
+    return riga;
+  }));
+}
+
+function aggiungiVarianteTaglia() {
+  const nome = $('fNuovaTaglia').value.trim();
+  const prezzo = $('fNuovoPrezzoTaglia').value;
+  if (!nome) {
+    $('errore').textContent = 'Inserisci la taglia o misura.';
+    return;
+  }
+  if (variantiTaglie.some(v => v.nome.toLowerCase() === nome.toLowerCase())) {
+    $('errore').textContent = 'Questa taglia è già stata aggiunta.';
+    return;
+  }
+  variantiTaglie.push({nome, prezzo: prezzo === '' ? String(Number($('fPrezzo').value) || 0) : prezzo});
+  $('fNuovaTaglia').value = '';
+  $('fNuovoPrezzoTaglia').value = '';
+  $('errore').textContent = '';
+  disegnaVariantiTaglie();
+}
+$('fAggiungiTaglia').onclick = aggiungiVarianteTaglia;
+$('fNuovaTaglia').onkeydown = e => {
+  if (e.key === 'Enter') { e.preventDefault(); aggiungiVarianteTaglia(); }
+};
+$('fNuovoPrezzoTaglia').onkeydown = e => {
+  if (e.key === 'Enter') { e.preventDefault(); aggiungiVarianteTaglia(); }
+};
+
 function apriModulo(p) {
   $('form').reset();
   idModifica = p ? p.id : null;
@@ -381,7 +451,17 @@ function apriModulo(p) {
   }
   aggiornaLimiteCategorie();
   aggiornaCampoTaglie();
-  $('fTaglieDisponibili').value = p ? taglieDi(p).join(', ') : '';
+  variantiTaglie = p
+    ? taglieDi(p).map(nome => ({
+        nome,
+        prezzo: Array.isArray(p.variantiTaglie)
+          ? p.variantiTaglie.find(v => v.nome === nome)?.prezzo ?? p.prezzo
+          : p.prezziTaglie?.[nome] ?? p.prezzo
+      })).map(v => ({nome: v.nome, prezzo: String(v.prezzo)}))
+    : [];
+  $('fNuovaTaglia').value = '';
+  $('fNuovoPrezzoTaglia').value = '';
+  disegnaVariantiTaglie();
   $('fotoProdotto').replaceChildren(selettoreFoto(foto));
   disegnaColori();
   $('modulo').showModal();
@@ -391,7 +471,6 @@ function aggiornaCampoTaglie() {
   const selezionate = [...$('listaCategorie').querySelectorAll('input:checked')].map(casella => casella.value);
   const abbigliamento = eAbbigliamento({categoria: selezionate});
   $('fTaglie').hidden = !abbigliamento;
-  $('fTaglieDisponibili').required = abbigliamento;
 }
 
 function aggiornaLimiteCategorie() {
@@ -424,10 +503,22 @@ $('form').onsubmit = async e => {
   }
   const abbigliamento = eAbbigliamento({categoria: categorie});
   const taglie = abbigliamento
-    ? [...new Set($('fTaglieDisponibili').value.split(',').map(t => t.trim()).filter(Boolean))]
+    ? [...new Set(variantiTaglie.map(v => v.nome.trim()).filter(Boolean))]
     : [];
   if (abbigliamento && !taglie.length) {
-    $('errore').textContent = 'Inserisci almeno una taglia disponibile.';
+    $('errore').textContent = 'Aggiungi almeno una taglia o misura.';
+    return;
+  }
+  if (variantiTaglie.some(v => !v.nome.trim())) {
+    $('errore').textContent = 'Inserisci il nome di ogni taglia o misura.';
+    return;
+  }
+  if (new Set(taglie.map(t => t.toLowerCase())).size !== taglie.length) {
+    $('errore').textContent = 'Due taglie hanno lo stesso nome.';
+    return;
+  }
+  if (variantiTaglie.some(v => v.prezzo === '' || !Number.isFinite(Number(v.prezzo)) || Number(v.prezzo) < 0)) {
+    $('errore').textContent = 'Inserisci un prezzo valido per ogni taglia.';
     return;
   }
   const p = {
@@ -439,6 +530,12 @@ $('form').onsubmit = async e => {
     foto: [...foto],
     linkOrigine: $('fLinkOrigine').value.trim(),
     taglie,
+    variantiTaglie: abbigliamento
+      ? variantiTaglie.map(v => ({nome: v.nome.trim(), prezzo: Number(v.prezzo)}))
+      : [],
+    prezziTaglie: abbigliamento
+      ? Object.fromEntries(variantiTaglie.map(v => [v.nome.trim(), Number(v.prezzo)]))
+      : {},
     colori: colori.map(c => ({nome: c.nome.trim(), descrizione: c.descrizione.trim(), foto: [...c.foto]}))
   };
   const lista = [...prodotti];
@@ -464,7 +561,7 @@ function disegnaInfoProdotti() {
     const dati = elemento('div', '', 'info-prodotto-dati');
     dati.append(
       elemento('b', p.titolo),
-      elemento('span', euro(p.prezzo)),
+      elemento('span', euro(prezzoScheda(p))),
       elemento('span', categorieDi(p).join(', ') || 'Nessuna categoria')
     );
 
@@ -497,7 +594,7 @@ function mostraDettaglio(p) {
   coloreScelto = p.colori?.[0] || null;
   tagliaScelta = taglieDi(p)[0] || null;
   $('dTitolo').textContent = p.titolo;
-  $('dPrezzo').textContent = euro(p.prezzo);
+  $('dPrezzo').textContent = euro(prezzoTaglia(p, tagliaScelta));
   $('sceltaColori').hidden = !coloreScelto;
   $('bottoniColore').replaceChildren(...(p.colori || []).map(c => {
     const b = elemento('button', c.nome);
@@ -507,14 +604,40 @@ function mostraDettaglio(p) {
   }));
   const taglie = taglieDi(p);
   $('sceltaTaglie').hidden = !taglie.length;
-  $('tagliaProdotto').replaceChildren(...taglie.map(t => new Option(t, t)));
-  $('tagliaProdotto').value = tagliaScelta || '';
-  $('tagliaProdotto').onchange = () => { tagliaScelta = $('tagliaProdotto').value; $('alCarrello').textContent = 'Aggiungi al carrello'; };
+  $('listaTagliePrezziProdotto').replaceChildren(...taglie.map(t => {
+    const riga = elemento('div', '', 'riga-taglia-prodotto');
+    const nome = elemento('button', t, 'taglia-prodotto');
+    nome.type = 'button';
+    nome.onclick = () => {
+      tagliaScelta = t;
+      aggiornaPrezzoTagliaSelezionata();
+    };
+    const prezzo = elemento('strong', euro(prezzoTaglia(p, t)));
+    const aggiungi = elemento('button', '+', 'aggiungi-taglia-prodotto');
+    aggiungi.type = 'button';
+    aggiungi.setAttribute('aria-label', 'Aggiungi ' + t + ' al carrello');
+    aggiungi.onclick = () => {
+      tagliaScelta = t;
+      aggiornaPrezzoTagliaSelezionata();
+      $('alCarrello').click();
+    };
+    riga.append(nome, prezzo, aggiungi);
+    return riga;
+  }));
+  aggiornaPrezzoTagliaSelezionata();
   $('elimina').textContent = 'Elimina';
   $('alCarrello').textContent = 'Aggiungi al carrello';
   $('dettaglio').showModal();
   mostraColore();
   $('dettaglio').scrollTop = 0;
+}
+function aggiornaPrezzoTagliaSelezionata() {
+  if (!aperto) return;
+  $('dPrezzo').textContent = euro(prezzoTaglia(aperto, tagliaScelta));
+  [...$('listaTagliePrezziProdotto').children].forEach(riga => {
+    riga.classList.toggle('selezionata', riga.querySelector('.taglia-prodotto')?.textContent === tagliaScelta);
+  });
+  $('alCarrello').textContent = 'Aggiungi al carrello';
 }
 // Aggiorna foto e descrizione in base al colore scelto
 function mostraColore() {
@@ -534,6 +657,7 @@ function mostraColore() {
   $('nomeColore').textContent = coloreScelto?.nome || '';
   [...$('bottoniColore').children].forEach(b => b.classList.toggle('attivo', b.textContent === coloreScelto?.nome));
   $('alCarrello').textContent = 'Aggiungi al carrello';
+  aggiornaPrezzoTagliaSelezionata();
 }
 function contaFoto(i) {
   const totale = fotoDi(aperto, coloreScelto).length;
@@ -619,12 +743,12 @@ document.querySelectorAll('[data-metodo]').forEach(b => b.onclick = () => {
   mostraParte('formAccesso');
 });
 /* ---------- Accesso vero con Google (Firebase) ---------- */
-let fb = null, auth = null;
+let fb = null, auth = null, firebasePronto = null;
 if (FIREBASE_CONFIG.apiKey) {
   const base = 'https://www.gstatic.com/firebasejs/12.0.0/';
   const bottone = document.querySelector('[data-metodo=Google]');
   bottone.disabled = true;
-  Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')]).then(([app, a]) => {
+  firebasePronto = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')]).then(([app, a]) => {
     fb = a;
     auth = a.getAuth(app.initializeApp(FIREBASE_CONFIG));
     bottone.disabled = false;
@@ -803,10 +927,10 @@ function disegnaCarrello() {
       taglia ? 'Taglia ' + taglia : null
     ].filter(Boolean).join(', ');
     const nome = p.titolo + (variante ? ' (' + variante + ')' : '');
-    riga.append(img, elemento('span', nome + ' · ' + euro(p.prezzo)), meno, elemento('b', quantita), piu);
+    riga.append(img, elemento('span', nome + ' · ' + euro(prezzoTaglia(p, taglia))), meno, elemento('b', quantita), piu);
     return riga;
   }));
-  $('totale').textContent = lista.length ? 'Totale: ' + euro(lista.reduce((t, v) => t + v.p.prezzo * v.quantita, 0)) : 'Il carrello è vuoto.';
+  $('totale').textContent = lista.length ? 'Totale: ' + euro(lista.reduce((t, v) => t + prezzoTaglia(v.p, v.taglia) * v.quantita, 0)) : 'Il carrello è vuoto.';
   $('ordina').hidden = !lista.length;
 }
 
@@ -876,6 +1000,7 @@ async function mostraOrdini() {
   $('notaOrdini').textContent = 'Carico i tuoi ordini…';
   $('ordini').showModal();
   try {
+    await firebasePronto;
     if (!auth) throw new Error('Accesso non ancora pronto, riprova tra poco.');
     await auth.authStateReady();
     const utente = auth.currentUser;
@@ -898,6 +1023,7 @@ async function mostraOrdini() {
       body: JSON.stringify({azione: 'ordini', token: await utente.getIdToken(true)})
     });
     const dati = await risposta.json();
+    if (dati.errore === 'Carrello non valido') throw new Error('Il programma su Cloudflare non è aggiornato.');
     if (!dati.ordini) throw new Error(dati.errore);
     $('notaOrdini').textContent = dati.ordini.length ? '' : 'Non hai ancora ordini.';
     $('listaOrdini').replaceChildren(...dati.ordini.map(schedaOrdine));
@@ -906,6 +1032,7 @@ async function mostraOrdini() {
   }
 }
 $('apriOrdini').onclick = mostraOrdini;
+$('iconaOrdini').onclick = () => conProfilo(mostraOrdini);
 
 /* ---------- Avvio ---------- */
 $('nuovo').onclick = () => apriModulo();
@@ -950,7 +1077,7 @@ disegnaProdotti();
   document.body.classList.toggle('owner', owner);
   const esito = new URLSearchParams(location.search).get('pagamento');
   if (esito) {
-    if (esito === 'ok') { carrello = {}; scrivi('carrello', carrello); avvisa('Grazie! Pagamento di prova completato.'); }
+    if (esito === 'ok') { carrello = {}; scrivi('carrello', carrello); avvisa('Grazie! Pagamento di prova completato.'); if (profilo) mostraOrdini(); }
     else avvisa('Pagamento annullato: il carrello è ancora qui.');
     history.replaceState(null, '', location.pathname);
   }

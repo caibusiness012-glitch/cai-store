@@ -1,6 +1,43 @@
 {
-  "aggiornato": 1798584362255,
+  "aggiornato": 1798638700396,
   "prodotti": [
+    {
+      "id": 1798638700359,
+      "titolo": "Tappeto Alien Drip – Streetwear Edition",
+      "descrizione": "Dai carattere alla tua stanza con il Tappeto Alien Drip! 🔥 Design hip-hop spaziale, colori vivaci e stile streetwear per un setup davvero unico. Perfetto per camera da letto, gaming room o angolo relax. 👟🌎",
+      "prezzo": 19.9,
+      "categoria": [
+        "Casa",
+        "Accessori",
+        "Best Finds",
+        "Abbigliamento - Accessori"
+      ],
+      "foto": [
+        "images/6388ebe46b82610a.jpg",
+        "images/9cbb681ad1233500.jpg",
+        "images/f4770ce001e60030.jpg"
+      ],
+      "linkOrigine": "https://www.temu.com/it/velvet-1-trendy-hip-hop-cartoon--rug-space-hip-hop-youth-cartoon-shaped-living-room-mat-individual-trendy--bedroom-carpet-suitable-for-gaming-room-living-room-bathroom--trendy-cool-bedroom-decor-g-606809150563713.html?_oak_mp_inf=EIHL9p68%2FIkBGiA1YWQ0NjZlY2U4Y2M0ODhiOTcyNzE5ODBiZmEyODlkMyCl5ZO5rDQ%3D&top_gallery_url=https%3A%2F%2Fimg.kwcdn.com%2Fproduct%2Ffancy%2F1a2e73ae-e6f8-415b-9941-48001baf5837.jpg&spec_gallery_id=55761693346&refer_page_sn=10009&freesia_scene=2&_oak_freesia_scene=2&_oak_rec_ext_1=OTM0&_oak_gallery_order=535770357%2C1719726438%2C513947409%2C642610194%2C414283518&search_key=tappeto%20streetwear&refer_page_el_sn=200049&refer_page_name=search_result&refer_page_id=10009_1798637401668_elmneuh23r&_x_sessn_id=7dtn18cjaz",
+      "taglie": [
+        "40x60cm",
+        "60x90cm"
+      ],
+      "variantiTaglie": [
+        {
+          "nome": "40x60cm",
+          "prezzo": 19.9
+        },
+        {
+          "nome": "60x90cm",
+          "prezzo": 24.9
+        }
+      ],
+      "prezziTaglie": {
+        "40x60cm": 19.9,
+        "60x90cm": 24.9
+      },
+      "colori": []
+    },
     {
       "id": 1798584076056,
       "titolo": "Tappeto Pink Drip – Smile Edition",

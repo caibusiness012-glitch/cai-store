@@ -56,7 +56,16 @@ export default {
         const voce = `line_items[${i}]`;
         dati.set(`${voce}[quantity]`, quantita);
         dati.set(`${voce}[price_data][currency]`, 'eur');
-        dati.set(`${voce}[price_data][unit_amount]`, Math.round(p.prezzo * 100));
+        let prezzo = p.prezzo;
+        if (taglia) {
+          if (Array.isArray(p.variantiTaglie)) {
+            const variante = p.variantiTaglie.find(v => v.nome === taglia);
+            if (variante) prezzo = variante.prezzo;
+          } else if (p.prezziTaglie && p.prezziTaglie[taglia] !== undefined) {
+            prezzo = p.prezziTaglie[taglia];
+          }
+        }
+        dati.set(`${voce}[price_data][unit_amount]`, Math.round(Number(prezzo) * 100));
         dati.set(`${voce}[price_data][product_data][name]`, nome);
       });
       dati.set('payment_intent_data[description]', riepilogo.join('; ').slice(0, 1000));

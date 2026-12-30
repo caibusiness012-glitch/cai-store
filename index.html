@@ -23,6 +23,9 @@
   <button class="icona" id="apriCarrello" aria-label="Carrello" title="Carrello">
     <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="conta" hidden></span>
   </button>
+  <button class="icona" id="iconaOrdini" aria-label="I miei ordini" title="I miei ordini">
+    <svg viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round"><path d="M2 6h12v11H2zM14 10h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+  </button>
   <button class="icona" id="apriProfilo" aria-label="Profilo" title="Profilo"></button>
 </header>
 
@@ -75,9 +78,16 @@
     </fieldset>
     <fieldset id="fTaglie" hidden>
       <legend>Taglie disponibili</legend>
-      <label>Taglie separate da virgola
-        <input id="fTaglieDisponibili" placeholder="es. XS, S, M, L, XL">
-      </label>
+      <div class="aggiungi-taglia">
+        <label>Taglia o misura
+          <input id="fNuovaTaglia" placeholder="es. M oppure 42">
+        </label>
+        <label>Prezzo (€)
+          <input id="fNuovoPrezzoTaglia" type="number" min="0" step="0.01" placeholder="Stesso prezzo">
+        </label>
+        <button type="button" id="fAggiungiTaglia">+</button>
+      </div>
+      <div id="listaTagliePrezzi"></div>
     </fieldset>
     <fieldset id="fColori">
       <legend>Colori (facoltativo)</legend>
@@ -124,9 +134,8 @@
         <div id="bottoniColore"></div>
       </div>
       <div id="sceltaTaglie" hidden>
-        <label>Taglia
-          <select id="tagliaProdotto"></select>
-        </label>
+        <p>Taglia o misura</p>
+        <div id="listaTagliePrezziProdotto"></div>
       </div>
       <p id="dDescrizione"></p>
       <div class="azioni" id="azioniProdotto">
@@ -214,6 +223,6 @@
 
 <div id="avviso" role="status" hidden></div>
 
-<script src="app.js?v=20261231"></script>
+<script src="app.js?v=20261233"></script>
 </body>
 </html>
