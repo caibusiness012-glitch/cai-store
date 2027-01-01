@@ -4,8 +4,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isStoreOwner() {
       return request.auth != null
-        && request.auth.token.email == 'INSERISCI_EMAIL_OWNER'
-        && request.auth.token.email_verified == true;
+        && request.auth.uid == 'INSERISCI_UID_OWNER';
     }
 
     function reviewIsValid(reviewId) {
