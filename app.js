@@ -5,7 +5,7 @@ const FIREBASE_CONFIG = {
   projectId: 'cai-corporation',
   appId: '1:952265206489:web:1f20ac46a149f8a46aacc8'
 };
-const FIREBASE_OWNER_EMAIL = '';
+const FIREBASE_OWNER_UID = '';
 
 const MAX_FOTO = 5;
 
@@ -561,8 +561,7 @@ $('stelleRecensione').replaceChildren(...Array.from({length: 5}, (_, i) => {
 }));
 
 function puoModerareRecensioni() {
-  return owner && FIREBASE_OWNER_EMAIL
-    && auth?.currentUser?.email?.toLowerCase() === FIREBASE_OWNER_EMAIL.toLowerCase();
+  return owner && FIREBASE_OWNER_UID && auth?.currentUser?.uid === FIREBASE_OWNER_UID;
 }
 
 function aggiornaVistaRecensioni() {
@@ -1286,6 +1285,7 @@ disegnaProdotti();
     if (vecchi.length) try { await salvaLista(vecchi); avvisa('Ho recuperato ' + vecchi.length + ' prodotti.'); } catch {}
   }
   document.body.classList.toggle('owner', owner);
+  aggiornaVistaRecensioni();
   const esito = new URLSearchParams(location.search).get('pagamento');
   if (esito) {
     if (esito === 'ok') { carrello = {}; scrivi('carrello', carrello); avvisa('Grazie! Pagamento di prova completato.'); if (profilo) mostraOrdini(); }
