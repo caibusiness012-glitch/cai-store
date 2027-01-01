@@ -5,6 +5,7 @@ const FIREBASE_CONFIG = {
   projectId: 'cai-corporation',
   appId: '1:952265206489:web:1f20ac46a149f8a46aacc8'
 };
+const FIREBASE_OWNER_EMAIL = '';
 
 const MAX_FOTO = 5;
 
@@ -22,9 +23,10 @@ const CATEGORIE_PRODOTTO = [
 const $ = id => document.getElementById(id);
 const euro = n => new Intl.NumberFormat('it-IT', {style:'currency', currency:'EUR'}).format(n);
 
-let prodotti = [], categoria = 'Home', foto = [], idModifica = null, aperto = null, db = null;
+let prodotti = [], categoria = 'Home', foto = [], idModifica = null, aperto = null, db = null, firestoreApi = null;
 let colori = [], coloreScelto = null, tagliaScelta = null, caricamenti = 0;
 let categorieEspanse = false;
+let recensioni = [], stopRecensioni = null, stelleScelte = 0, versioneRecensioneForm = '';
 
 const categorieDi = p => Array.isArray(p?.categoria)
   ? p.categoria
@@ -515,6 +517,7 @@ function mostraDettaglio(p) {
   $('alCarrello').textContent = 'Aggiungi al carrello';
   $('dettaglio').showModal();
   mostraColore();
+  caricaRecensioni(p);
   $('dettaglio').scrollTop = 0;
 }
 // Aggiorna foto e descrizione in base al colore scelto
@@ -541,6 +544,180 @@ function contaFoto(i) {
   $('contaFoto').textContent = totale > 1 ? (i + 1) + ' / ' + totale : '';
 }
 $('carosello').onscroll = () => contaFoto(Math.round($('carosello').scrollLeft / $('carosello').clientWidth));
+
+function disegnaStelleRecensione() {
+  [...$('stelleRecensione').children].forEach((b, i) => {
+    b.setAttribute('aria-pressed', String(i < stelleScelte));
+  });
+}
+$('stelleRecensione').replaceChildren(...Array.from({length: 5}, (_, i) => {
+  const valore = i + 1;
+  const b = elemento('button', '★', 'stella-recensione');
+  b.type = 'button';
+  b.setAttribute('aria-label', valore + (valore === 1 ? ' stella' : ' stelle'));
+  b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => { stelleScelte = valore; disegnaStelleRecensione(); };
+  return b;
+}));
+
+function puoModerareRecensioni() {
+  return owner && FIREBASE_OWNER_EMAIL
+    && auth?.currentUser?.email?.toLowerCase() === FIREBASE_OWNER_EMAIL.toLowerCase();
+}
+
+function aggiornaVistaRecensioni() {
+  const media = recensioni.length
+    ? recensioni.reduce((somma, r) => somma + r.stelle, 0) / recensioni.length
+    : 0;
+  const riepilogo = $('riepilogoRecensioni');
+  if (!recensioni.length) {
+    riepilogo.textContent = 'Ancora nessuna recensione.';
+  } else {
+    const stelle = elemento('span', '★'.repeat(Math.round(media)) + '☆'.repeat(5 - Math.round(media)), 'stelle-lettura');
+    stelle.setAttribute('aria-label', 'Valutazione media ' + media.toLocaleString('it-IT', {maximumFractionDigits: 1}) + ' su 5');
+    const testo = elemento('span', media.toLocaleString('it-IT', {maximumFractionDigits: 1}) + ' su 5 · ' +
+      recensioni.length + (recensioni.length === 1 ? ' recensione' : ' recensioni'));
+    riepilogo.replaceChildren(stelle, testo);
+  }
+
+  const utente = auth?.currentUser;
+  $('formRecensione').hidden = !utente;
+  $('invitoRecensione').hidden = Boolean(utente);
+  $('accediRecensione').hidden = Boolean(utente);
+  const mia = utente && recensioni.find(r => r.uid === utente.uid);
+  const versione = utente?.uid + ':' + (mia?.versione || (mia ? 'esistente' : 'nuova'));
+  if (versione !== versioneRecensioneForm) {
+    versioneRecensioneForm = versione;
+    stelleScelte = mia?.stelle || 0;
+    $('testoRecensione').value = mia?.testo || '';
+    $('inviaRecensione').textContent = mia ? 'Aggiorna recensione' : 'Pubblica recensione';
+    disegnaStelleRecensione();
+  }
+
+  $('listaRecensioni').replaceChildren(...recensioni.map(r => {
+    const scheda = elemento('article', '', 'recensione');
+    const intestazione = elemento('div', '', 'intestazione-recensione');
+    const autore = elemento('strong', r.autore);
+    const voto = elemento('span', '★'.repeat(r.stelle) + '☆'.repeat(5 - r.stelle), 'stelle-lettura');
+    voto.setAttribute('aria-label', r.stelle + (r.stelle === 1 ? ' stella su 5' : ' stelle su 5'));
+    intestazione.append(autore, voto);
+    const testo = elemento('p', r.testo);
+    const dettagli = elemento('div', '', 'dettagli-recensione');
+    const data = r.creata?.toDate?.();
+    if (data) dettagli.append(elemento('time', data.toLocaleDateString('it-IT')));
+    const utenteProprietario = utente?.uid === r.uid;
+    if (utenteProprietario || puoModerareRecensioni()) {
+      const elimina = elemento('button', 'Elimina', 'elimina-recensione');
+      elimina.type = 'button';
+      elimina.onclick = () => eliminaRecensione(r);
+      dettagli.append(elimina);
+    }
+    scheda.append(intestazione, testo, dettagli);
+    return scheda;
+  }));
+}
+
+function caricaRecensioni(p) {
+  stopRecensioni?.();
+  stopRecensioni = null;
+  recensioni = [];
+  stelleScelte = 0;
+  versioneRecensioneForm = '';
+  $('testoRecensione').value = '';
+  $('esitoRecensione').textContent = '';
+  $('riepilogoRecensioni').textContent = 'Carico le recensioni…';
+  $('listaRecensioni').replaceChildren();
+  aggiornaVistaRecensioni();
+  if (!db || !firestoreApi) {
+    $('esitoRecensione').textContent = 'Servizio recensioni non disponibile: controlla la configurazione Firebase.';
+    return;
+  }
+
+  const raccolta = firestoreApi.collection(db, 'products', String(p.id), 'reviews');
+  stopRecensioni = firestoreApi.onSnapshot(
+    firestoreApi.query(raccolta, firestoreApi.orderBy('creata', 'desc')),
+    snapshot => {
+      recensioni = snapshot.docs.map(documento => ({
+        id: documento.id,
+        ...documento.data(),
+        versione: documento.updateTime?.toMillis()
+      }));
+      aggiornaVistaRecensioni();
+    },
+    errore => {
+      $('esitoRecensione').textContent = 'Impossibile caricare le recensioni: ' + errore.message;
+    }
+  );
+}
+
+async function eliminaRecensione(recensione) {
+  const puoEliminare = auth?.currentUser?.uid === recensione.uid || puoModerareRecensioni();
+  if (!puoEliminare || !db || !firestoreApi) return;
+  if (!confirm('Vuoi eliminare questa recensione?')) return;
+  try {
+    await firestoreApi.deleteDoc(firestoreApi.doc(db, 'products', String(aperto.id), 'reviews', recensione.id));
+    $('esitoRecensione').textContent = 'Recensione eliminata.';
+  } catch (errore) {
+    $('esitoRecensione').textContent = 'Eliminazione non riuscita: ' + errore.message;
+  }
+}
+
+$('accediRecensione').onclick = async () => {
+  try {
+    await firebasePronto;
+    if (auth) await auth.authStateReady();
+    if (auth?.currentUser) return;
+    profilo = null;
+    scrivi('profilo', null);
+    aggiornaTestata();
+    apriAccesso();
+  } catch (errore) {
+    $('esitoRecensione').textContent = 'Accesso non disponibile: ' + errore.message;
+  }
+};
+
+$('formRecensione').onsubmit = async evento => {
+  evento.preventDefault();
+  const testo = $('testoRecensione').value.trim();
+  if (!stelleScelte) {
+    $('esitoRecensione').textContent = 'Seleziona da una a cinque stelle.';
+    return;
+  }
+  if (!testo) {
+    $('esitoRecensione').textContent = 'Scrivi il testo della recensione.';
+    return;
+  }
+
+  $('inviaRecensione').disabled = true;
+  $('esitoRecensione').textContent = 'Salvataggio in corso…';
+  try {
+    const utente = await utenteFirebase();
+    if (!db || !firestoreApi || !aperto) throw new Error('Servizio recensioni non disponibile.');
+    const precedente = recensioni.find(r => r.uid === utente.uid);
+    await firestoreApi.setDoc(
+      firestoreApi.doc(db, 'products', String(aperto.id), 'reviews', utente.uid),
+      {
+        uid: utente.uid,
+        autore: (utente.displayName || profilo?.nome || 'Cliente').trim().slice(0, 40),
+        stelle: stelleScelte,
+        testo: testo.slice(0, 1000),
+        creata: precedente?.creata || firestoreApi.serverTimestamp(),
+        modificata: firestoreApi.serverTimestamp()
+      }
+    );
+    $('esitoRecensione').textContent = 'Recensione salvata.';
+  } catch (errore) {
+    $('esitoRecensione').textContent = 'Salvataggio non riuscito: ' + errore.message;
+  } finally {
+    $('inviaRecensione').disabled = false;
+  }
+};
+
+$('dettaglio').addEventListener('close', () => {
+  stopRecensioni?.();
+  stopRecensioni = null;
+  recensioni = [];
+});
 
 $('condividi').onclick = async () => {
   const url = new URL(location.href);
@@ -622,9 +799,19 @@ if (FIREBASE_CONFIG.apiKey) {
   const base = 'https://www.gstatic.com/firebasejs/12.0.0/';
   const bottone = document.querySelector('[data-metodo=Google]');
   bottone.disabled = true;
-  firebasePronto = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')]).then(([app, a]) => {
+  firebasePronto = Promise.all([
+    import(base + 'firebase-app.js'),
+    import(base + 'firebase-auth.js'),
+    import(base + 'firebase-firestore.js')
+  ]).then(async ([app, a, firestore]) => {
     fb = a;
-    auth = a.getAuth(app.initializeApp(FIREBASE_CONFIG));
+    const firebaseApp = app.initializeApp(FIREBASE_CONFIG);
+    auth = a.getAuth(firebaseApp);
+    db = firestore.getFirestore(firebaseApp);
+    firestoreApi = firestore;
+    await auth.authStateReady();
+    aggiornaVistaRecensioni();
+    if (aperto && $('dettaglio').open) caricaRecensioni(aperto);
     bottone.disabled = false;
     bottone.onclick = async () => {
       try {
@@ -634,6 +821,7 @@ if (FIREBASE_CONFIG.apiKey) {
         const azione = inSospeso;
         $('accesso').close();
         aggiornaTestata();
+        aggiornaVistaRecensioni();
         if (azione) azione();
       } catch (err) {
         alert('Accesso non riuscito: ' + err.code);
@@ -691,11 +879,15 @@ if (FIREBASE_CONFIG.apiKey) {
         $('formAccesso').reset();
         $('accesso').close();
         aggiornaTestata();
+        aggiornaVistaRecensioni();
         if (azione) azione();
       } catch (err) { spiega(err); }
       $('inviaAccesso').disabled = false;
     };
-  }).catch(() => alert('Impossibile caricare Firebase: controlla la connessione.'));
+  }).catch(err => {
+    $('esitoRecensione').textContent = 'Firebase non disponibile: ' + err.message;
+    alert('Impossibile caricare Firebase: controlla la connessione.');
+  });
 }
 $('indietro').onclick = () => mostraParte('scelta');
 $('formAccesso').onsubmit = e => {
@@ -752,6 +944,7 @@ $('esci').onclick = () => {
   scrivi('profilo', null); scrivi('carrello', {});
   $('account').close();
   aggiornaTestata();
+  aggiornaVistaRecensioni();
 };
 
 // Nel carrello ogni voce contiene id, colore e, per l'abbigliamento, taglia.
