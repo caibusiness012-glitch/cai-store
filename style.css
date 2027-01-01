@@ -311,6 +311,27 @@ footer{margin-top:20px}
   #scopri,.cerchi button,#categorie button{transition:none}
 }
 
+/* ---------- Recensioni prodotto ---------- */
+#dettaglio .recensioni{margin-top:24px;padding-top:18px;border-top:1px solid var(--bordo)}
+.recensioni h3{margin-bottom:10px;font-size:1.15rem}
+#riepilogoRecensioni{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--grigio);font-size:.9rem}
+.stelle-lettura{color:#f0a51b;letter-spacing:.08em;white-space:nowrap}
+.selettore-stelle{border:0;margin:0 0 12px;padding:0}
+.selettore-stelle legend{font-size:.9rem;font-weight:600;margin-bottom:4px}
+#stelleRecensione{display:flex;gap:2px}
+.stella-recensione{padding:2px 5px;border:0;background:none;color:var(--bordo);font-size:1.8rem;line-height:1}
+.stella-recensione[aria-pressed=true]{color:#f0a51b}
+#formRecensione{margin:14px 0 18px;padding:14px;border:1px solid var(--bordo);border-radius:12px;background:var(--sfondo)}
+#formRecensione label{margin-bottom:8px}
+#formRecensione .primario{width:100%}
+#listaRecensioni{display:grid;gap:10px}
+.recensione{padding:14px;border:1px solid var(--bordo);border-radius:12px;background:var(--carta)}
+.intestazione-recensione,.dettagli-recensione{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.intestazione-recensione{margin-bottom:8px}
+.recensione>p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.dettagli-recensione{margin-top:8px;color:var(--grigio);font-size:.8rem}
+.elimina-recensione{padding:5px 10px;color:var(--errore);font-size:.8rem}
+
 /* I miei ordini */
 #ordini{position:fixed;inset:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:var(--sfondo);color:var(--testo);overflow-y:auto}
 .schermata{min-height:100%}
