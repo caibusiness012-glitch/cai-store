@@ -462,7 +462,14 @@ $('form').onsubmit = async e => {
 };
 
 function disegnaInfoProdotti() {
-  $('listaInfoProdotti').replaceChildren(...prodotti.map(p => {
+  const testo = $('cercaInfoProdotti').value.trim().toLocaleLowerCase('it-IT');
+  const filtrati = prodotti.filter(p =>
+    [p.titolo, p.descrizione, ...categorieDi(p)]
+      .join(' ')
+      .toLocaleLowerCase('it-IT')
+      .includes(testo)
+  );
+  $('listaInfoProdotti').replaceChildren(...filtrati.map(p => {
     const riga = elemento('div', '', 'info-prodotto');
     const img = elemento('img');
     img.src = fotoDi(p)[0] || '';
@@ -490,12 +497,17 @@ function disegnaInfoProdotti() {
   }));
   if (!prodotti.length) {
     $('listaInfoProdotti').replaceChildren(elemento('p', 'Nessun prodotto disponibile.', 'nota'));
+  } else if (!filtrati.length) {
+    $('listaInfoProdotti').replaceChildren(elemento('p', 'Nessun prodotto corrisponde alla ricerca.', 'nota'));
   }
 }
 
+$('cercaInfoProdotti').oninput = disegnaInfoProdotti;
 $('visualizzaInfoProdotti').onclick = () => {
+  $('cercaInfoProdotti').value = '';
   disegnaInfoProdotti();
   $('infoProdottiModulo').showModal();
+  $('cercaInfoProdotti').focus();
 };
 
 /* ---------- Dettaglio ---------- */
